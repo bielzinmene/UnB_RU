@@ -17,3 +17,13 @@ Funcionalidade: Permissões da área administrativa
     Quando entro pelo formulário de funcionário com essa conta
     E abro a gestão de restaurantes
     Então devo acessar a gestão como administrador
+
+  Esquema do Cenário: Recusar login quando um identificador antigo pertence a duas contas
+    Dado que duas contas antigas compartilham o identificador "123456-7"
+    Quando tento entrar como funcionário com o identificador "123456-7" e senha "<senha>"
+    Então o login de funcionário deve ser recusado sem criar sessão
+
+    Exemplos:
+      | senha      |
+      | Teste@1234 |
+      | Outra@1234 |

@@ -47,3 +47,25 @@ Então("devo acessar a gestão como administrador") do
   expect(page.driver.request.session[:user_id]).to eq(@administrador_ru.id)
   expect(page).to have_content("Restaurantes")
 end
+
+Dado("que duas contas antigas compartilham o identificador {string}") do |identificador|
+  User.create!(nome: "Aline", role: "funcionario", siape: identificador, password: "Teste@1234")
+  outra_conta = User.create!(
+    nome: "Bruno", role: "funcionario", sigaa: "bruno.ru", password: "Outra@1234"
+  )
+  # Simula um registro legado, anterior à validação contra identificadores duplicados.
+  outra_conta.update_column(:sigaa, identificador)
+end
+
+Quando("tento entrar como funcionário com o identificador {string} e senha {string}") do |identificador, senha|
+  visit login_funcionario_path
+  fill_in "Matrícula SIAPE ou usuário SIGAA", with: identificador
+  fill_in "Senha de Acesso", with: senha
+  click_button "Entrar"
+end
+
+Então("o login de funcionário deve ser recusado sem criar sessão") do
+  expect(page).to have_current_path(login_funcionario_path)
+  expect(page).to have_content("Matrícula e/ou Senha de Acesso incorretos")
+  expect(page.driver.request.session[:user_id]).to be_nil
+end
