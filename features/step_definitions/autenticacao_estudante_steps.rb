@@ -56,3 +56,9 @@ Quando("informo a matrícula {string} e uma senha no login do estudante") do |ma
   fill_in "Matrícula", with: matricula
   fill_in "Senha de Acesso", with: "Teste@1234"
 end
+
+Quando("envio o login do estudante com matrícula {string} e senha {string}") do |matricula, senha|
+  # Envia a requisição diretamente para exercitar a validação do servidor.
+  # O navegador bloqueia formulários HTML com campos marcados como obrigatórios.
+  page.driver.post login_estudante_path, matricula: matricula, senha: senha
+end

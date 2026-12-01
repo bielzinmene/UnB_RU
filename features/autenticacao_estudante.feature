@@ -31,3 +31,16 @@ Funcionalidade: Autenticação do estudante
     Então não devo ser autenticado como estudante
     E devo permanecer na página de login do estudante
     E devo ver a mensagem "Matrícula ou senha incorreta."
+
+  Esquema do Cenário: Recusar login com campos obrigatórios vazios
+    Dado que tenho uma conta de estudante cadastrada
+    Quando envio o login do estudante com matrícula "<matricula>" e senha "<senha>"
+    Então não devo ser autenticado como estudante
+    E devo permanecer na página de login do estudante
+    E devo ver a mensagem "Matrícula e senha são obrigatórias."
+
+    Exemplos:
+      | matricula | senha      |
+      |           | Teste@1234 |
+      | 241020803 |            |
+      |           |            |
