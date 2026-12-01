@@ -62,3 +62,27 @@ Quando("envio o login do estudante com matrícula {string} e senha {string}") do
   # O navegador bloqueia formulários HTML com campos marcados como obrigatórios.
   page.driver.post login_estudante_path, matricula: matricula, senha: senha
 end
+
+Dado("que entrei na minha conta de estudante") do
+  visit login_estudante_path
+  fill_in "Matrícula", with: @estudante_login.matricula
+  fill_in "Senha de Acesso", with: @senha_estudante
+  click_button "Entrar"
+  expect(page).to have_button("Sair da conta")
+end
+
+Quando("solicito a saída da conta de estudante") do
+  click_button "Sair da conta"
+end
+
+Então("minha sessão de estudante deve ser encerrada") do
+  expect(page).to have_current_path(login_estudante_path)
+  expect(page).to have_content("Sessão encerrada.")
+  expect(page.driver.request.session[:user_id]).to be_nil
+end
+
+Então("não devo acessar a área do estudante sem entrar novamente") do
+  visit area_estudante_path
+  expect(page).to have_current_path(login_estudante_path)
+  expect(page).to have_content("Você precisa se autenticar como estudante para continuar.")
+end

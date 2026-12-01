@@ -44,3 +44,10 @@ Funcionalidade: Autenticação do estudante
       |           | Teste@1234 |
       | 241020803 |            |
       |           |            |
+
+  Cenário: Encerrar a sessão e proteger a área do estudante
+    Dado que tenho uma conta de estudante cadastrada
+    E que entrei na minha conta de estudante
+    Quando solicito a saída da conta de estudante
+    Então minha sessão de estudante deve ser encerrada
+    E não devo acessar a área do estudante sem entrar novamente
