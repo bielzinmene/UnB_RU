@@ -1,0 +1,13 @@
+# language: pt
+# Complementa a autenticação original sem alterar os cenários da Sprint 2.
+
+Funcionalidade: Permissões da área administrativa
+  Como funcionário do RU
+  Quero acessar apenas as funções autorizadas ao meu perfil
+  Para manter separadas as operações e a administração.
+
+  Cenário: Funcionário comum não acessa a gestão de restaurantes
+    Dado que estou autenticado como funcionário comum
+    Quando tento abrir a gestão de restaurantes
+    Então devo ser enviado ao login de administrador
+    E minha sessão de funcionário deve continuar ativa
