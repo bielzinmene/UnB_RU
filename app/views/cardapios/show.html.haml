@@ -4,6 +4,8 @@
     %h1 Cardápio do dia
     %p.page-subtitle Confira as opções de todas as refeições e planeje sua ida ao RU.
   %span.date-pill= Date.current.strftime("%d/%m/%Y")
+- if @cardapio_banco_indisponivel && @refeicoes.any?
+  %p.info-note{ role: "status" } O banco de dados está indisponível. Exibindo a programação semanal; alterações de hoje podem não aparecer.
 - if @refeicoes.any?
   .meal-grid
     - @refeicoes.each do |refeicao|

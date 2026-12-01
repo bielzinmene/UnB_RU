@@ -1,28 +1,32 @@
+# Controla o login e a saída de funcionários e administradores.
 class SessoesController < ApplicationController
+  include GerenciaSessao
+
+  # Exibe o formulário de login institucional.
+  # Argumentos: nenhum. Retorno: página do formulário. Efeitos: nenhum.
   def new; end
 
+  # Autentica pelo SIAPE ou SIGAA e pela senha da mesma conta.
+  # Argumentos: lê +identificador+ e +senha+ dos parâmetros HTTP.
+  # Retorno: redireciona à área do funcionário ou responde 422 com o formulário.
+  # Efeitos: no sucesso, substitui a sessão; no erro, exibe um alerta.
   def create
     identificador = params[:identificador].to_s.strip
     senha = params[:senha].to_s
-    if identificador.blank? || senha.blank?
-      flash.now[:alert] = "Matrícula SIAPE/SIGAA e senha são obrigatórias."
-      render :new, status: :unprocessable_entity
-      return
-    end
+    return recusar_login("Matrícula SIAPE/SIGAA e senha são obrigatórias.") if identificador.blank? || senha.blank?
 
     usuario = User.autenticar_funcionario(identificador, senha)
-    if usuario
-      reset_session
-      session[:user_id] = usuario.id
-      redirect_to area_funcionario_path, notice: "Login realizado com sucesso."
-    else
-      flash.now[:alert] = "Matrícula e/ou Senha de Acesso incorretos. Não há nenhuma conta com esses dados registrados no sistema."
-      render :new, status: :unprocessable_entity
+    unless usuario
+      return recusar_login("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
     end
+
+    iniciar_sessao(usuario, destino: area_funcionario_path, mensagem: "Login realizado com sucesso.")
   end
 
+  # Encerra a sessão de funcionário ou administrador.
+  # Argumentos: nenhum. Retorno: redireciona ao login institucional.
+  # Efeitos: apaga a sessão corrente.
   def destroy
-    reset_session
-    redirect_to login_funcionario_path, notice: "Sessão encerrada."
+    encerrar_sessao(destino: login_funcionario_path)
   end
 end
