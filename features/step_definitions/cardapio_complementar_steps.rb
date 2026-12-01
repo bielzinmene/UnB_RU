@@ -47,3 +47,21 @@ Então("não devo visualizar as opções antigas do almoço no JSON") do
     expect(page).not_to have_content("Grão-de-bico")
   end
 end
+
+Então("devo visualizar as três refeições do dia") do
+  expect(page).to have_css("section.meal-card", count: 3)
+end
+
+Então("devo visualizar café da manhã e jantar do JSON semanal") do
+  within("section.meal-card", text: "Café da manhã") do
+    expect(page).to have_content("Pão com queijo")
+    expect(page).to have_content("Cuscuz com ovo")
+    expect(page).to have_content("Cuscuz com legumes")
+  end
+
+  within("section.meal-card", text: "Jantar") do
+    expect(page).to have_content("Peixe assado")
+    expect(page).to have_content("Panqueca de ricota")
+    expect(page).to have_content("Ensopado de lentilha")
+  end
+end

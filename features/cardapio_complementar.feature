@@ -28,3 +28,13 @@ Funcionalidade: Consulta do cardápio com a programação semanal
     Quando acesso o cardápio
     Então devo visualizar as opções atualizadas do almoço
     E não devo visualizar as opções antigas do almoço no JSON
+
+  Cenário: Completar com o JSON as refeições ausentes no banco
+    Dado que não há refeições cadastradas para hoje no banco
+    E que o JSON semanal de demonstração está disponível
+    E que o almoço de hoje foi cadastrado no banco com opções atualizadas
+    Quando acesso o cardápio
+    Então devo visualizar as três refeições do dia
+    E devo visualizar as opções atualizadas do almoço
+    E devo visualizar café da manhã e jantar do JSON semanal
+    E não devo visualizar as opções antigas do almoço no JSON
