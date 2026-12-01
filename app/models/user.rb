@@ -1,3 +1,4 @@
+# Representa estudantes, funcionários e administradores do RU.
 class User < ApplicationRecord
   has_secure_password
 
@@ -37,17 +38,26 @@ class User < ApplicationRecord
   validate :validar_matricula_estudantil, if: :estudante?
   validate :validar_senha_estudantil, if: -> { estudante? && (new_record? || password.present?) }
 
+  # Retorna verdadeiro quando a conta tem perfil de estudante.
   def estudante? = role == "estudante"
+  # Retorna verdadeiro quando a conta tem perfil de funcionário.
   def funcionario? = role == "funcionario"
+  # Retorna verdadeiro quando a conta tem perfil de administrador.
   def administrador? = role == "administrador"
+  # Retorna verdadeiro quando o perfil pode acessar a área institucional.
   def operador? = funcionario? || role == "administrador"
 
   # verificação de isenção da parte 2
+  # Retorna verdadeiro se o grupo de pagamento dispensa cobrança.
   def isento?
     grupo_pagamento == GRUPOS_PAGAMENTO[:isento]
   end
   # verificação de isenção da parte 2
 
+  # Busca uma única conta institucional pelo SIAPE ou SIGAA e verifica sua senha.
+  # Argumentos: +identificador+ é SIAPE/SIGAA; +senha+ é a credencial informada.
+  # Retorno: conta autenticada ou +nil+ se faltar dado, houver ambiguidade ou erro.
+  # Efeitos: consulta o banco, sem alterar a conta nem criar sessão.
   def self.autenticar_funcionario(identificador, senha)
     return nil if identificador.blank? || senha.blank?
 
@@ -61,6 +71,9 @@ class User < ApplicationRecord
 
   private
 
+  # Impede que SIAPE e SIGAA de contas distintas usem o mesmo identificador.
+  # Argumentos: lê os atributos da conta atual. Retorno: coleção de erros.
+  # Efeitos: consulta outras contas e adiciona erros de validação quando preciso.
   def identificadores_nao_pertencem_a_outra_conta
     outras_contas = User.where.not(id: id)
 
@@ -73,6 +86,9 @@ class User < ApplicationRecord
     end
   end
 
+  # Valida os dígitos, o semestre e o ano da matrícula estudantil.
+  # Argumentos: lê +matricula+. Retorno: erros de validação ou +nil+.
+  # Efeitos: não persiste dados; acrescenta erros quando alguma regra falha.
   def validar_matricula_estudantil
     return if matricula.blank?
     return unless matricula_numerica? && matricula_com_nove_digitos?
@@ -81,6 +97,8 @@ class User < ApplicationRecord
     validar_ano_matricula
   end
 
+  # Verifica se a matrícula contém somente dígitos.
+  # Retorno: booleano; acrescenta o erro correspondente quando inválida.
   def matricula_numerica?
     return true if matricula.match?(/\A\d+\z/)
 
@@ -88,6 +106,8 @@ class User < ApplicationRecord
     false
   end
 
+  # Verifica o comprimento obrigatório da matrícula.
+  # Retorno: booleano; acrescenta o erro correspondente quando inválida.
   def matricula_com_nove_digitos?
     return true if matricula.length == 9
 
@@ -95,16 +115,22 @@ class User < ApplicationRecord
     false
   end
 
+  # Aceita apenas os semestres 1 e 2 no terceiro dígito.
+  # Retorno: resultado da validação; acrescenta erro quando necessário.
   def validar_semestre_matricula
     errors.add(:matricula, "deve indicar o semestre 1 ou 2") unless %w[1 2].include?(matricula[2])
   end
 
+  # Impede matrículas cujo ano inicial está no futuro.
+  # Retorno: resultado da validação; acrescenta erro quando necessário.
   def validar_ano_matricula
     ano = matricula[0, 2].to_i
     ano_atual = Date.current.year % 100
     errors.add(:matricula, "não pode indicar um ano futuro") if ano > ano_atual
   end
 
+  # Valida presença e requisitos de força da senha de estudante.
+  # Retorno: erros de validação ou +nil+; não altera dados persistidos.
   def validar_senha_estudantil
     if password.blank?
       errors.add(:password, "senha é obrigatória")
@@ -116,6 +142,9 @@ class User < ApplicationRecord
     end
   end
 
+  # Avalia comprimento e classes de caracteres da senha.
+  # Retorno: hash que associa cada mensagem de erro a um booleano.
+  # Efeitos: nenhum; apenas lê a senha em memória.
   def regras_senha_estudantil
     {
       "deve ter pelo menos 8 caracteres" => password.length >= 8,
