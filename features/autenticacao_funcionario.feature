@@ -62,7 +62,7 @@ Funcionalidade: Autenticação de Funcionário
 
   Cenário: Recusar a autenticação do aluno no sistema
     Quando preencho os campos de login com a matrícula estudantil e com a senha de acesso
-    Então o cadastro deve ser recusado
+    Então o login deve ser recusado
     E devo ver uma mensagem genérica de credenciais inválidas
     E informar que o acesso de autentiação de funcionário para aluno é proibida.
 

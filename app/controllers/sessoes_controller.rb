@@ -17,7 +17,7 @@ class SessoesController < ApplicationController
 
     usuario = User.autenticar_funcionario(identificador, senha)
     unless usuario
-      return recusar_login("Matrícula e/ou Senha de Acesso incorretos. Não há nenhuma conta com esses dados registrados no sistema.")
+      return recusar_login("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
     end
 
     iniciar_sessao(usuario, destino: area_funcionario_path, mensagem: "Login realizado com sucesso.")

@@ -94,7 +94,7 @@ end
 
 Então("o login deve ser recusado") do
   expect(page).to have_current_path(login_funcionario_path)
-  expect(page).to have_content("incorretos")
+  expect(page).to have_content("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
 end
 
 Então("não devo acessar funcionalidades protegidas") do
