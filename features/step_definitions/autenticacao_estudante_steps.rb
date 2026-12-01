@@ -46,3 +46,13 @@ Então("devo permanecer na página de login do estudante") do
   expect(page).to have_css("h1", text: "Login do estudante")
   expect(page).to have_button("Entrar")
 end
+
+Dado("que não existe conta de estudante com a matrícula {string}") do |matricula|
+  expect(User.exists?(role: "estudante", matricula: matricula)).to be(false)
+end
+
+Quando("informo a matrícula {string} e uma senha no login do estudante") do |matricula|
+  visit login_estudante_path
+  fill_in "Matrícula", with: matricula
+  fill_in "Senha de Acesso", with: "Teste@1234"
+end

@@ -23,3 +23,11 @@ Funcionalidade: Autenticação do estudante
     Então não devo ser autenticado como estudante
     E devo permanecer na página de login do estudante
     E devo ver a mensagem "Matrícula ou senha incorreta."
+
+  Cenário: Recusar entrada com matrícula não cadastrada
+    Dado que não existe conta de estudante com a matrícula "241020804"
+    Quando informo a matrícula "241020804" e uma senha no login do estudante
+    E solicito a entrada como estudante
+    Então não devo ser autenticado como estudante
+    E devo permanecer na página de login do estudante
+    E devo ver a mensagem "Matrícula ou senha incorreta."
