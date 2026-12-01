@@ -20,3 +20,11 @@ Funcionalidade: Consulta do cardápio com a programação semanal
       | Almoço        | Frango ao molho     | Omelete de forno   | Grão-de-bico        |
       | Jantar        | Peixe assado        | Panqueca de ricota | Ensopado de lentilha |
     E a consulta não deve cadastrar refeições no banco
+
+  Cenário: Exibir a refeição cadastrada no banco em vez da versão semanal
+    Dado que não há refeições cadastradas para hoje no banco
+    E que o JSON semanal de demonstração está disponível
+    E que o almoço de hoje foi cadastrado no banco com opções atualizadas
+    Quando acesso o cardápio
+    Então devo visualizar as opções atualizadas do almoço
+    E não devo visualizar as opções antigas do almoço no JSON
