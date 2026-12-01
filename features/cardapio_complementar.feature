@@ -38,3 +38,16 @@ Funcionalidade: Consulta do cardápio com a programação semanal
     E devo visualizar as opções atualizadas do almoço
     E devo visualizar café da manhã e jantar do JSON semanal
     E não devo visualizar as opções antigas do almoço no JSON
+
+  Cenário: Consultar o JSON com aviso quando a consulta ao banco falha
+    Dado que o JSON semanal de demonstração está disponível
+    E que a consulta das refeições no banco está indisponível
+    Quando acesso o cardápio
+    Então devo visualizar as três refeições do dia
+    E devo visualizar aviso de que a programação vem do JSON semanal
+
+  Cenário: Informar indisponibilidade quando banco e JSON falham
+    Dado que o JSON semanal está indisponível
+    E que a consulta das refeições no banco está indisponível
+    Quando acesso o cardápio
+    Então devo ser informado que o cardápio está temporariamente indisponível

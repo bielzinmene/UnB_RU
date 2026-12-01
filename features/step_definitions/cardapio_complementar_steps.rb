@@ -65,3 +65,22 @@ Então("devo visualizar café da manhã e jantar do JSON semanal") do
     expect(page).to have_content("Ensopado de lentilha")
   end
 end
+
+Dado("que a consulta das refeições no banco está indisponível") do
+  @consulta_original_refeicao = Refeicao.method(:na_data)
+  Refeicao.define_singleton_method(:na_data) do |_data|
+    raise ActiveRecord::ConnectionNotEstablished, "falha simulada ao consultar refeições"
+  end
+end
+
+Dado("que o JSON semanal está indisponível") do
+  ENV["CARDAPIO_FILE"] = Rails.root.join("cardapio-inexistente.json").to_s
+end
+
+Então("devo visualizar aviso de que a programação vem do JSON semanal") do
+  expect(page).to have_content("O banco de dados está indisponível. Exibindo a programação semanal; alterações de hoje podem não aparecer.")
+end
+
+After do
+  Refeicao.define_singleton_method(:na_data, @consulta_original_refeicao) if @consulta_original_refeicao
+end
