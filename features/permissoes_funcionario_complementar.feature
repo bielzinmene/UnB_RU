@@ -11,3 +11,9 @@ Funcionalidade: Permissões da área administrativa
     Quando tento abrir a gestão de restaurantes
     Então devo ser enviado ao login de administrador
     E minha sessão de funcionário deve continuar ativa
+
+  Cenário: Administrador entra pelo login de funcionário e acessa a gestão
+    Dado que existe uma conta de administrador para o RU
+    Quando entro pelo formulário de funcionário com essa conta
+    E abro a gestão de restaurantes
+    Então devo acessar a gestão como administrador
