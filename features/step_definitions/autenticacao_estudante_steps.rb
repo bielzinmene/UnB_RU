@@ -86,3 +86,18 @@ Então("não devo acessar a área do estudante sem entrar novamente") do
   expect(page).to have_current_path(login_estudante_path)
   expect(page).to have_content("Você precisa se autenticar como estudante para continuar.")
 end
+
+Quando("tento abrir a área do funcionário") do
+  visit area_funcionario_path
+end
+
+Então("devo ser enviado ao login do funcionário") do
+  expect(page).to have_current_path(login_funcionario_path)
+  expect(page).to have_content("Faça login como funcionário para continuar.")
+end
+
+Então("minha sessão de estudante deve continuar ativa") do
+  expect(page.driver.request.session[:user_id]).to eq(@estudante_login.id)
+  visit area_estudante_path
+  expect(page).to have_content("Olá, #{@estudante_login.nome}!")
+end

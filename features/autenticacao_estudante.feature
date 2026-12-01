@@ -51,3 +51,10 @@ Funcionalidade: Autenticação do estudante
     Quando solicito a saída da conta de estudante
     Então minha sessão de estudante deve ser encerrada
     E não devo acessar a área do estudante sem entrar novamente
+
+  Cenário: Estudante autenticado não acessa a área do funcionário
+    Dado que tenho uma conta de estudante cadastrada
+    E que entrei na minha conta de estudante
+    Quando tento abrir a área do funcionário
+    Então devo ser enviado ao login do funcionário
+    E minha sessão de estudante deve continuar ativa
