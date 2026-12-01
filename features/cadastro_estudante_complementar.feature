@@ -16,3 +16,9 @@ Funcionalidade: Acesso à conta recém-criada
     Então devo estar autenticado como o estudante recém-cadastrado "241020803"
     E devo ser direcionado à página inicial
     E devo visualizar a opção de sair da conta
+
+  Cenário: Ignorar pedido de perfil de administrador no cadastro público
+    Dado que não existe conta com a matrícula "241020804"
+    Quando envio o cadastro de "Ana Souza" com matrícula "241020804" e peço o perfil "administrador"
+    Então a conta "241020804" deve ser criada como estudante
+    E não devo acessar a área administrativa com essa conta
