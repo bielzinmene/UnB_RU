@@ -27,6 +27,28 @@ RSpec.describe "Cardápio do dia", type: :request do
     expect(Nokogiri::HTML(response.body).css("section.meal-card").size).to eq(3)
   end
 
+  it "usa a programação semanal com aviso quando a consulta ao banco falha" do
+    allow(Refeicao).to receive(:na_data).and_raise(ActiveRecord::ConnectionNotEstablished)
+    ENV["CARDAPIO_FILE"] = Rails.root.join("features/fixtures/cardapio_semanal.json").to_s
+
+    get cardapio_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("O banco de dados está indisponível")
+    expect(response.body).to include("Pão com queijo", "Frango ao molho", "Peixe assado")
+  end
+
+  it "informa indisponibilidade quando a consulta ao banco e o JSON falham" do
+    allow(Refeicao).to receive(:na_data).and_raise(ActiveRecord::ConnectionNotEstablished)
+    ENV["CARDAPIO_FILE"] = Rails.root.join("cardapio-inexistente.json").to_s
+
+    get cardapio_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Cardápio temporariamente indisponível")
+    expect(response.body).not_to include("Exibindo a programação semanal")
+  end
+
   it "informa indisponibilidade somente quando não há registros nem arquivo semanal" do
     ENV["CARDAPIO_FILE"] = Rails.root.join("cardapio-inexistente.json").to_s
     get cardapio_path

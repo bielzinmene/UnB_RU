@@ -22,6 +22,28 @@ RSpec.describe User, type: :model do
     expect(user.errors.full_messages.join).to include("ano futuro")
   end
 
+  it "recusa matrícula com letras antes de avaliar semestre e ano" do
+    user = User.new(dados.merge(matricula: "24102080A"))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:matricula]).to include("deve conter apenas dígitos numéricos")
+    expect(user.errors[:matricula]).not_to include("deve indicar o semestre 1 ou 2", "não pode indicar um ano futuro")
+  end
+
+  it "recusa matrícula com menos de nove dígitos" do
+    user = User.new(dados.merge(matricula: "24102080"))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:matricula]).to include("deve ter exatamente 9 dígitos")
+  end
+
+  it "recusa senha vazia no cadastro" do
+    user = User.new(dados.merge(password: "", password_confirmation: ""))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:password]).to include("senha é obrigatória")
+  end
+
   it "recusa matrícula repetida" do
     User.create!(dados)
     expect(User.new(dados)).not_to be_valid
