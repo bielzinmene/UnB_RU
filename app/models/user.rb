@@ -75,22 +75,33 @@ class User < ApplicationRecord
 
   def validar_matricula_estudantil
     return if matricula.blank?
+    return unless matricula_numerica? && matricula_com_nove_digitos?
 
-    unless matricula.match?(/\A\d+\z/)
-      errors.add(:matricula, "deve conter apenas dígitos numéricos")
-      return
-    end
+    validar_semestre_matricula
+    validar_ano_matricula
+  end
 
-    unless matricula.length == 9
-      errors.add(:matricula, "deve ter exatamente 9 dígitos")
-      return
-    end
+  def matricula_numerica?
+    return true if matricula.match?(/\A\d+\z/)
 
+    errors.add(:matricula, "deve conter apenas dígitos numéricos")
+    false
+  end
+
+  def matricula_com_nove_digitos?
+    return true if matricula.length == 9
+
+    errors.add(:matricula, "deve ter exatamente 9 dígitos")
+    false
+  end
+
+  def validar_semestre_matricula
     errors.add(:matricula, "deve indicar o semestre 1 ou 2") unless %w[1 2].include?(matricula[2])
+  end
 
+  def validar_ano_matricula
     ano = matricula[0, 2].to_i
     ano_atual = Date.current.year % 100
-
     errors.add(:matricula, "não pode indicar um ano futuro") if ano > ano_atual
   end
 
