@@ -66,6 +66,6 @@ end
 
 Então("o login de funcionário deve ser recusado sem criar sessão") do
   expect(page).to have_current_path(login_funcionario_path)
-  expect(page).to have_content("Matrícula e/ou Senha de Acesso incorretos")
+  expect(page).to have_content("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
   expect(page.driver.request.session[:user_id]).to be_nil
 end

@@ -120,8 +120,9 @@ Dado("que há um funcionário cadastrado com a matrícula {string} e a senha {st
   criar_funcionario("Aline", siape, senha)
 end
 
-Então(/^devo ser informado de que a Matrícula e\/ou a Senha de Acesso estão incorretos\.$/) do
-  expect(page).to have_content("Matrícula e/ou Senha de Acesso incorretos")
+Então("devo ver uma mensagem genérica de credenciais inválidas") do
+  expect(page).to have_content("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
+  expect(page).not_to have_content("Não há nenhuma conta com esses dados registrados no sistema")
 end
 
 Quando("preencho os campos de login com a matrícula estudantil e com a senha de acesso") do
@@ -130,9 +131,6 @@ Quando("preencho os campos de login com a matrícula estudantil e com a senha de
   enviar_login("241020803", "Teste@1234")
 end
 
-Então("devo ser informado que não há nenhuma conta com esses dados registrados no sistema") do
-  expect(page).to have_content("Não há nenhuma conta com esses dados registrados no sistema")
-end
 
 Então("informar que o acesso de autentiação de funcionário para aluno é proibida.") do
   expect(page).to have_content("acesso de autenticação de funcionário para aluno é proibido")

@@ -82,6 +82,19 @@ RSpec.describe "Identidade", type: :request do
     expect(response).to redirect_to(login_funcionario_path)
   end
 
+  it "mostra a mesma mensagem para senha errada, identificador inexistente e estudante" do
+    User.create!(nome: "Aline", role: "funcionario", siape: "123456-7", password: "Teste@1234")
+    User.create!(nome: "Joaquim", role: "estudante", matricula: "241020803", password: "12345Aa@", password_confirmation: "12345Aa@")
+
+    [ [ "123456-7", "errada" ], [ "999999-9", "Teste@1234" ], [ "241020803", "12345Aa@" ] ].each do |identificador, senha|
+      post login_funcionario_path, params: { identificador: identificador, senha: senha }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Não foi possível entrar. Confira sua matrícula SIAPE ou usuário SIGAA e sua senha.")
+      expect(response.body).not_to include("Não há nenhuma conta com esses dados registrados no sistema")
+      expect(session[:user_id]).to be_nil
+    end
+  end
+
   it "não aceita a senha de outra pessoa" do
     User.create!(nome: "Aline", role: "funcionario", siape: "123456-7", password: "Teste@1234")
     User.create!(nome: "Bruno", role: "funcionario", siape: "123456-8", password: "Outra@1234")

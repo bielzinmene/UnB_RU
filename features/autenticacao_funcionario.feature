@@ -52,7 +52,7 @@ Funcionalidade: Autenticação de Funcionário
     Dado que há um funcionário cadastrado com a matrícula "<matricula>" e a senha "<senha_cadastrada>"
     Quando preencho os campos com a Matrícula SIAPE "<matricula>" e a Senha de Acesso "<senha_fornecida>"
     Então o login deve ser recusado
-    E devo ser informado de que a Matrícula e/ou a Senha de Acesso estão incorretos.
+    E devo ver uma mensagem genérica de credenciais inválidas
 
     Exemplos:
       | matricula | senha_cadastrada | senha_fornecida |
@@ -63,7 +63,7 @@ Funcionalidade: Autenticação de Funcionário
   Cenário: Recusar a autenticação do aluno no sistema
     Quando preencho os campos de login com a matrícula estudantil e com a senha de acesso
     Então o cadastro deve ser recusado
-    E devo ser informado que não há nenhuma conta com esses dados registrados no sistema
+    E devo ver uma mensagem genérica de credenciais inválidas
     E informar que o acesso de autentiação de funcionário para aluno é proibida.
 
   Esquema do Cenário: Recusar autenticação com campos obrigatórios vazios
