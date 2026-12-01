@@ -15,3 +15,11 @@ Funcionalidade: Autenticação do estudante
     Então devo ser autenticado na minha conta de estudante
     E devo ser direcionado à página inicial
     E devo visualizar a opção de sair da conta
+
+  Cenário: Recusar entrada com senha incorreta
+    Dado que tenho uma conta de estudante cadastrada
+    Quando informo minha matrícula com uma senha incorreta
+    E solicito a entrada como estudante
+    Então não devo ser autenticado como estudante
+    E devo permanecer na página de login do estudante
+    E devo ver a mensagem "Matrícula ou senha incorreta."

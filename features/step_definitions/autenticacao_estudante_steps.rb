@@ -29,3 +29,20 @@ Então("devo visualizar a opção de sair da conta") do
   expect(page).to have_button("Sair da conta")
   expect(page).not_to have_link("Entrar como estudante")
 end
+
+Quando("informo minha matrícula com uma senha incorreta") do
+  visit login_estudante_path
+  fill_in "Matrícula", with: @estudante_login.matricula
+  fill_in "Senha de Acesso", with: "Outra@1234"
+end
+
+Então("não devo ser autenticado como estudante") do
+  expect(page.driver.request.session[:user_id]).to be_nil
+  expect(page).not_to have_button("Sair da conta")
+end
+
+Então("devo permanecer na página de login do estudante") do
+  expect(page).to have_current_path(login_estudante_path)
+  expect(page).to have_css("h1", text: "Login do estudante")
+  expect(page).to have_button("Entrar")
+end
