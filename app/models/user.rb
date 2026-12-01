@@ -111,16 +111,18 @@ class User < ApplicationRecord
       return
     end
 
-    regras = {
+    regras_senha_estudantil.each do |mensagem, valido|
+      errors.add(:password, mensagem) unless valido
+    end
+  end
+
+  def regras_senha_estudantil
+    {
       "deve ter pelo menos 8 caracteres" => password.length >= 8,
       "deve conter uma letra maiúscula" => password.match?(/[A-Z]/),
       "deve conter uma letra minúscula" => password.match?(/[a-z]/),
       "deve conter um dígito numérico" => password.match?(/\d/),
       "deve conter um caractere especial" => password.match?(/[^[:alnum:]]/)
     }
-
-    regras.each do |mensagem, valido|
-      errors.add(:password, mensagem) unless valido
-    end
   end
 end
