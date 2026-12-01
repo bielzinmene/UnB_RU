@@ -1,28 +1,22 @@
 class SessoesController < ApplicationController
+  include GerenciaSessao
+
   def new; end
 
   def create
     identificador = params[:identificador].to_s.strip
     senha = params[:senha].to_s
-    if identificador.blank? || senha.blank?
-      flash.now[:alert] = "Matrícula SIAPE/SIGAA e senha são obrigatórias."
-      render :new, status: :unprocessable_entity
-      return
-    end
+    return recusar_login("Matrícula SIAPE/SIGAA e senha são obrigatórias.") if identificador.blank? || senha.blank?
 
     usuario = User.autenticar_funcionario(identificador, senha)
-    if usuario
-      reset_session
-      session[:user_id] = usuario.id
-      redirect_to area_funcionario_path, notice: "Login realizado com sucesso."
-    else
-      flash.now[:alert] = "Matrícula e/ou Senha de Acesso incorretos. Não há nenhuma conta com esses dados registrados no sistema."
-      render :new, status: :unprocessable_entity
+    unless usuario
+      return recusar_login("Matrícula e/ou Senha de Acesso incorretos. Não há nenhuma conta com esses dados registrados no sistema.")
     end
+
+    iniciar_sessao(usuario, destino: area_funcionario_path, mensagem: "Login realizado com sucesso.")
   end
 
   def destroy
-    reset_session
-    redirect_to login_funcionario_path, notice: "Sessão encerrada."
+    encerrar_sessao(destino: login_funcionario_path)
   end
 end

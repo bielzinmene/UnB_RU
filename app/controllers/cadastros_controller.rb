@@ -1,4 +1,6 @@
 class CadastrosController < ApplicationController
+  include GerenciaSessao
+
   def new
     @user = User.new(role: "estudante")
   end
@@ -6,9 +8,7 @@ class CadastrosController < ApplicationController
   def create
     @user = User.new(cadastro_params.merge(role: "estudante"))
     if @user.save
-      reset_session
-      session[:user_id] = @user.id
-      redirect_to root_path, notice: "Conta criada com sucesso."
+      iniciar_sessao(@user, destino: root_path, mensagem: "Conta criada com sucesso.")
     else
       render :new, status: :unprocessable_entity
     end
