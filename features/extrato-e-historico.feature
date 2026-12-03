@@ -9,6 +9,7 @@ Funcionalidade: Visualizar extrato de recargas e histórico de refeições
   Contexto:
     Dado que o estudante "Cleiton" possui a matrícula "251024222"
 
+  @feliz
   Cenário: Visualizar meus registros completos em ordem da mais recente para a mais antiga
     Dado que estou autenticado como o estudante "Cleiton"
     E que possuo as seguintes recargas:
@@ -29,6 +30,7 @@ Funcionalidade: Visualizar extrato de recargas e histórico de refeições
       | 15/10/2026 12:00 | RU Central  | R$ 2,50        |
       | 14/10/2026 12:00 | RU Central  | R$ 2,50        |
 
+  @feliz
   Cenário: Informar ausência de recargas e refeições
     Dado que estou autenticado como o estudante "Cleiton"
     E que não possuo recargas nem refeições registradas
@@ -36,6 +38,7 @@ Funcionalidade: Visualizar extrato de recargas e histórico de refeições
     Então o extrato deve apresentar "Nenhuma recarga encontrada"
     E o histórico deve apresentar "Nenhum histórico de refeições encontrado"
 
+  @triste
   Cenário: Recusar consulta sem autenticação
     Dado que não estou autenticado no sistema
     Quando tento acessar a tela de extrato e histórico de consumo

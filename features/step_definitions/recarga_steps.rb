@@ -132,8 +132,6 @@ Então("devo visualizar a mensagem de erro {string}") do |mensagem|
 end
 
 Quando("eu preencho o dado {string} do cartão de crédito com {string}") do |dado, valor|
-  preparar_cartao_saldo("R$30,00")
-
   campos = {
     "nº do cartão" => "Número do cartão",
     "CPF do titular" => "CPF do titular",
@@ -247,7 +245,7 @@ Quando("o código PIX é gerado às 10:00") do
   expect(@pix_expiracao.expira_em.strftime("%H:%M")).to eq("10:10")
 end
 
-Quando("o pagamento não é confirmado até as 10:10") do
+Quando("o relógio atingir 10:10 sem confirmação do pagamento PIX") do
   travel_to(@pix_expiracao.expira_em, with_usec: true)
 
   CancelarPixExpiradosJob.perform_now
