@@ -54,25 +54,6 @@ class User < ApplicationRecord
   end
   # verificação de isenção da parte 2
 
-  # Indica se o saldo cobre uma quantia.
-  #
-  # Argumento: +quantia+ (BigDecimal) a debitar.
-  # Retorno: +true+ se o saldo é igual ou maior que a quantia.
-  # Efeitos: nenhum.
-  def saldo_suficiente?(quantia)
-    saldo >= quantia
-  end
-
-  # Desconta uma quantia do saldo e salva.
-  #
-  # Argumento: +quantia+ (BigDecimal).
-  # Retorno: +true+ ao salvar.
-  # Efeitos: altera o saldo no banco; lança +ActiveRecord::RecordInvalid+ se o
-  # saldo ficaria negativo.
-  def debitar!(quantia)
-    update!(saldo: saldo - quantia)
-  end
-
   # Busca uma única conta institucional pelo SIAPE ou SIGAA e verifica sua senha.
   # Argumentos: +identificador+ é SIAPE/SIGAA; +senha+ é a credencial informada.
   # Retorno: conta autenticada ou +nil+ se faltar dado, houver ambiguidade ou erro.
