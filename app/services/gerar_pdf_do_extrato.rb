@@ -11,18 +11,7 @@ class GerarPdfDoExtrato
       margin: 40
     )
 
-    documento.font_families.update(
-      "DejaVu" => {
-        normal: Rails.root.join(
-          "app/assets/fonts/DejaVuSans.ttf"
-        ).to_s,
-        bold: Rails.root.join(
-          "app/assets/fonts/DejaVuSans-Bold.ttf"
-        ).to_s
-      }
-    )
-
-    documento.font "DejaVu"
+    FontePdf.aplicar(documento)
 
     documento.fill_color "073B80"
     documento.text "UnB RU", size: 22, style: :bold
