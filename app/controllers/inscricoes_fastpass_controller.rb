@@ -26,23 +26,42 @@ class InscricoesFastpassController < ApplicationController
   # Efeitos: grava a inscrição. Não desconta saldo.
   def create
     faixa = FaixaFastpass.find_by(id: params[:faixa_fastpass_id])
-    return recusar("A faixa escolhida não existe.") unless faixa
+    motivo = impedimento(faixa)
 
-    turno = faixa.turno_fastpass
-    return recusar("A faixa não pertence ao turno escolhido.") unless turno_escolhido?(turno)
-
-    inscricao = registrar_inscricao(turno, faixa)
-
-    if inscricao.persisted?
-      redirect_to inscricoes_fastpass_path, notice: "Inscrição no FastPass registrada."
+    if motivo
+      recusar(motivo)
     else
-      recusar(inscricao.errors.full_messages.to_sentence)
+      responder_inscricao(registrar_inscricao(faixa.turno_fastpass, faixa))
     end
   rescue ActiveRecord::RecordNotUnique
     recusar("Você já possui inscrição para este dia e turno.")
   end
 
   private
+
+  # Motivo para recusar a faixa escolhida, se houver.
+  #
+  # Argumentos: +faixa+ encontrada ou +nil+.
+  # Retorno: mensagem de recusa (faixa inexistente ou de outro turno) ou +nil+.
+  # Efeitos: nenhum.
+  def impedimento(faixa)
+    return "A faixa escolhida não existe." unless faixa
+
+    "A faixa não pertence ao turno escolhido." unless turno_escolhido?(faixa.turno_fastpass)
+  end
+
+  # Responde conforme a inscrição foi gravada ou não.
+  #
+  # Argumentos: +inscricao+ devolvida por +registrar_inscricao+.
+  # Retorno: redireciona à lista com aviso de sucesso ou com os erros.
+  # Efeitos: nenhum no banco.
+  def responder_inscricao(inscricao)
+    if inscricao.persisted?
+      redirect_to inscricoes_fastpass_path, notice: "Inscrição no FastPass registrada."
+    else
+      recusar(inscricao.errors.full_messages.to_sentence)
+    end
+  end
 
   # Indica se a faixa pertence ao turno informado na requisição.
   #

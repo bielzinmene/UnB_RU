@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :consumos, dependent: :restrict_with_exception
   has_many :inscricoes_fastpass, class_name: "InscricaoFastpass", dependent: :restrict_with_exception
 
+  # Perfis de acesso aceitos: estudante, funcionário comum e administrador.
   ROLES = %w[estudante funcionario administrador].freeze
 
   #  grupos de pagamento da parte 2

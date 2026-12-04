@@ -1,3 +1,4 @@
+# Classe base dos jobs da aplicação (Active Job), executados pelo Solid Queue.
 class ApplicationJob < ActiveJob::Base
   # Automatically retry jobs that encountered a deadlock
   # retry_on ActiveRecord::Deadlocked

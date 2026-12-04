@@ -13,15 +13,29 @@ class NotificarResultadosFastpass
   # definido em turnos que começam em até uma hora. Turnos com sorteio aberto
   # são ignorados, mesmo quando informados explicitamente.
   def self.executar(agora: Time.current, turno: nil)
+    turnos_com_resultado(turno).find_each do |item|
+      notificar_turno(item, agora) unless agora < item.inicio_em - 1.hour
+    end
+  end
+
+  # Turnos com sorteio concluído, opcionalmente restritos a um turno.
+  #
+  # Argumentos: +turno+ ou +nil+ para todos.
+  # Retorno: relação de +TurnoFastpass+.
+  # Efeitos: nenhum; a consulta só é executada quando a relação é lida.
+  def self.turnos_com_resultado(turno)
     turnos = TurnoFastpass.where.not(sorteio_concluido_em: nil)
-    turnos = turnos.where(id: turno.id) if turno
+    turno ? turnos.where(id: turno.id) : turnos
+  end
 
-    turnos.find_each do |item|
-      next if agora < item.inicio_em - 1.hour
-
-      item.inscricoes_fastpass.where.not(sorteado: nil).includes(:faixa_fastpass).find_each do |inscricao|
-        notificar(inscricao, item, agora)
-      end
+  # Notifica as inscrições com resultado definido de um turno.
+  #
+  # Argumentos: +turno+ e o horário +agora+.
+  # Retorno: nenhum relevante.
+  # Efeitos: cria as notificações que ainda não existem.
+  def self.notificar_turno(turno, agora)
+    turno.inscricoes_fastpass.where.not(sorteado: nil).includes(:faixa_fastpass).find_each do |inscricao|
+      notificar(inscricao, turno, agora)
     end
   end
 
@@ -53,5 +67,5 @@ class NotificarResultadosFastpass
     "Você ganhou o FastPass para #{refeicao}, das #{faixa.inicio} às #{faixa.fim}."
   end
 
-  private_class_method :notificar, :mensagem_do_resultado
+  private_class_method :turnos_com_resultado, :notificar_turno, :notificar, :mensagem_do_resultado
 end

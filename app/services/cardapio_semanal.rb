@@ -2,7 +2,9 @@ require "json"
 
 # Lê a programação semanal em JSON como alternativa ao cardápio do banco.
 class CardapioSemanal
+  # Nomes dos dias usados como chave no JSON semanal, de domingo (índice 0) a sábado.
   DIAS = %w[domingo segunda-feira terca-feira quarta-feira quinta-feira sexta-feira sabado].freeze
+  # Horário de início e fim de cada refeição no formato "HH:MM".
   HORARIOS = {
     "cafe_da_manha" => [ "07:00", "09:30" ],
     "almoco" => [ "11:00", "14:30" ],

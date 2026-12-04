@@ -33,22 +33,35 @@ class SolicitarRecarga
   # Retorna: a recarga criada. Lança Erro se a solicitação for inválida.
   # No banco: bloqueia o usuário e faz as alterações na mesma transação.
   def executar
-    validar_ambiente!
-    @quantia = ValorDaRecarga.converter(@valor)
-    validar_forma_pagamento!
-    validar_cartao! if @forma_pagamento == "cartao"
-
-    @usuario.with_lock do
-      validar_estudante!
-      cancelar_pix_vencidos!
-      validar_limite!
-      @usuario.recargas.create!(atributos_da_recarga)
-    end
+    validar_solicitacao!
+    @usuario.with_lock { criar_recarga! }
   rescue ValorDaRecarga::ValorInvalido => erro
     raise Erro, erro.message
   end
 
   private
+
+  # Confere os dados que não dependem do saldo atual do estudante.
+  # Não recebe argumentos; usa os dados guardados no objeto.
+  # Retorna nil quando tudo é válido; lança Erro ou ValorInvalido se não for.
+  # Guarda o valor convertido em @quantia. Não altera o banco.
+  def validar_solicitacao!
+    validar_ambiente!
+    @quantia = ValorDaRecarga.converter(@valor)
+    validar_forma_pagamento!
+    validar_cartao! if @forma_pagamento == "cartao"
+  end
+
+  # Cria a recarga; deve rodar com o usuário bloqueado.
+  # Não recebe argumentos.
+  # Retorna a recarga criada; lança Erro se o perfil ou o limite não permitir.
+  # No banco: cancela PIX vencidos e grava a recarga (e o saldo, no cartão).
+  def criar_recarga!
+    validar_estudante!
+    cancelar_pix_vencidos!
+    validar_limite!
+    @usuario.recargas.create!(atributos_da_recarga)
+  end
 
   # Permite a demonstração apenas em desenvolvimento e teste.
   # Não recebe argumentos.
