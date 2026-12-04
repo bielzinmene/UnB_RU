@@ -1,74 +1,91 @@
 # language: pt
-# issue 8
+# História de usuário: https://github.com/neatzzy/UnB_RU/issues/8
 
+Funcionalidade: Gestão de restaurantes e catracas
+  Como administrador
+  Quero cadastrar os restaurantes e as catracas de cada um
+  Para que os funcionários possam selecioná-las ao iniciar a operação
 
+  Regras: restaurantes e catracas usam IDs de 1 a 6; todo restaurante é
+  cadastrado com uma catraca inicial; uma catraca pertence a um só restaurante.
 
-Funcionalidade: Gestão de Restaurantes e Catracas
-Como administrador, eu quero cadastrar, editar e remover diferentes restaurantes e suas respectivas catracas físicas no sistema, para que os funcionários possam selecioná-las na Aplicação de Controle.
+  Contexto:
+    Dado que estou autenticado como administrador
+    E que estou na gestão de restaurantes
 
+  @feliz
+  Cenário: Cadastrar restaurante com a catraca inicial
+    Quando cadastro o restaurante 1 "RU Central" com a catraca inicial 1
+    Então devo ver a mensagem "Restaurante cadastrado com sucesso!"
+    E o restaurante 1 "RU Central" deve aparecer com as catracas "1 - Catraca 1"
 
-Contexto:
-  Dado que a data atual é 16/10/2026
+  @feliz
+  Cenário: Cadastrar outra catraca em um restaurante existente
+    Dado que existe o restaurante 1 "RU Central" com a catraca 1
+    Quando cadastro a catraca 2 "Catraca Norte" no restaurante "RU Central"
+    Então devo ver a mensagem "Catraca cadastrada com sucesso!"
+    E o restaurante 1 "RU Central" deve aparecer com as catracas "1 - Catraca 1, 2 - Catraca Norte"
 
-# caminho feliz
+  @triste
+  Cenário: Recusar restaurante com ID já cadastrado
+    Dado que existe o restaurante 1 "RU Central" com a catraca 1
+    Quando cadastro o restaurante 1 "RU Norte" com a catraca inicial 2
+    Então devo ver a mensagem "O restaurante já existe"
+    E o restaurante "RU Norte" não deve ser cadastrado
+    E a catraca 2 não deve ser cadastrada
 
-Cenário: Cadastrar restaurante e catraca
+  @triste
+  Cenário: Recusar catraca com ID já cadastrado
+    Dado que existe o restaurante 1 "RU Central" com a catraca 1
+    Quando cadastro a catraca 1 "Catraca Repetida" no restaurante "RU Central"
+    Então devo ver a mensagem "A catraca já existe"
+    E o restaurante 1 "RU Central" deve aparecer com as catracas "1 - Catraca 1"
 
-  Dado que estou autenticado como administrador
-  E não existe restaurante com ID "1"
-  E não existe catraca com ID "1"
-  Quando cadastro o restaurante de ID "1"
-  E cadastro a catraca de ID "1"
-  E associo a catraca ao restaurante
-  Então o restaurante deve ser cadastrado com sucesso
+  @triste
+  Esquema do Cenário: Recusar restaurante com ID fora do intervalo de 1 a 6
+    Quando cadastro o restaurante <id> "RU Teste" com a catraca inicial 1
+    Então devo ver a mensagem "O ID é inválido"
+    E o restaurante "RU Teste" não deve ser cadastrado
 
+    Exemplos:
+      | id |
+      | 0  |
+      | 7  |
 
+  @triste
+  Esquema do Cenário: Recusar catraca inicial com ID fora do intervalo de 1 a 6
+    Quando cadastro o restaurante 1 "RU Teste" com a catraca inicial <id>
+    Então devo ver a mensagem "O ID é inválido"
+    E o restaurante "RU Teste" não deve ser cadastrado
 
-# caminhos tristes
+    Exemplos:
+      | id |
+      | 0  |
+      | 7  |
 
-Cenário: Recusar restaurante já cadastrado
+  @triste
+  Cenário: Recusar catraca inicial que já pertence a outro restaurante
+    Dado que existe o restaurante 1 "RU Central" com a catraca 1
+    Quando cadastro o restaurante 2 "RU Norte" com a catraca inicial 1
+    Então devo ver a mensagem "A catraca já está sendo utilizada"
+    E o restaurante "RU Norte" não deve ser cadastrado
+    E o restaurante 1 "RU Central" deve aparecer com as catracas "1 - Catraca 1"
 
-  Dado que existe um restaurante com ID "1"
-  Quando tento cadastrar o restaurante de ID "1"
-  Então o cadastro do restaurante ou catraca deve ser recusado
-  E devo ser informado que o restaurante já existe
+  @triste
+  Cenário: Recusar restaurante sem catraca inicial
+    Quando cadastro o restaurante 1 "RU Central" sem catraca inicial
+    Então devo ver a mensagem "O restaurante precisa de uma catraca"
+    E o restaurante "RU Central" não deve ser cadastrado
 
-Cenário: Recusar catraca já cadastrada
+  @triste
+  Cenário: Recusar a remoção de restaurante com catracas
+    Dado que existe o restaurante 1 "RU Central" com a catraca 1
+    Quando removo o restaurante "RU Central"
+    Então devo ver a mensagem "Não é possível remover um restaurante com catracas associadas."
+    E o restaurante 1 "RU Central" deve aparecer com as catracas "1 - Catraca 1"
 
-  Dado que existe uma catraca com ID "1"
-  Quando tento cadastrar a catraca de ID "1"
-  Então o cadastro do restaurante ou catraca deve ser recusado
-  E devo ser informado que a catraca já existe
-
-
-Esquema do Cenário: Recusar ID fora do intervalo
-
-  Dado que estou autenticado como administrador
-  Quando tento cadastrar o restaurante com ID "<id_restaurante>"
-  E tento cadastrar a catraca com ID "<id_catraca>"
-  Então o cadastro do restaurante ou catraca deve ser recusado
-  E devo ser informado que o ID é inválido
-
-  Exemplos:
-    | id_restaurante | id_catraca |
-    | 0              | 1          |
-    | 7              | 1          |
-    | 1              | 0          |
-    | 1              | 7          |
-
-
-Cenário: Recusar catraca já associada
-
-  Dado que a catraca de ID "1" já está associada a um restaurante
-  Quando tento associar a catraca de ID "1" a outro restaurante
-  Então a associação deve ser recusada
-  E devo ser informado que a catraca já está sendo utilizada
-
-
-Cenário: Recusar restaurante sem catraca
-
-  Dado que estou autenticado como administrador
-  Quando cadastro o restaurante de ID "1"
-  E não associo uma catraca
-  Então o cadastro do restaurante ou catraca deve ser recusado
-  E devo ser informado que o restaurante precisa de uma catraca
+  @triste
+  Cenário: Impedir a gestão de restaurantes por funcionário comum
+    Quando entro como funcionário comum e tento abrir a gestão de restaurantes
+    Então devo ver a mensagem "Faça login como administrador para continuar."
+    E não devo ver a gestão de restaurantes

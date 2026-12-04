@@ -1,12 +1,29 @@
+# Inscrição do estudante no FastPass: uma inscrição gratuita por dia e turno,
+# em uma faixa existente, enquanto o sorteio do turno estiver aberto.
 class InscricoesFastpassController < ApplicationController
   before_action :exigir_estudante
 
+  # GET /estudante/fastpass/inscricoes
+  #
+  # Lista os turnos com faixas e as inscrições do estudante, com o resultado.
+  # Argumentos: nenhum.
+  # Retorno: renderiza +index+.
+  # Efeitos: nenhum no banco.
   def index
     @turnos = TurnoFastpass.includes(:faixas_fastpass).order(:data, :inicio)
     @inscricoes = usuario_atual.inscricoes_fastpass.includes(:turno_fastpass, :faixa_fastpass, :notificacao_fastpass)
       .order(created_at: :desc)
   end
 
+  # POST /estudante/fastpass/inscricoes
+  #
+  # Inscreve o estudante na faixa escolhida.
+  # Argumentos: +params[:faixa_fastpass_id]+ e +params[:turno_fastpass_id]+
+  # opcional.
+  # Retorno: redireciona à lista de inscrições com aviso de sucesso ou com o
+  # motivo da recusa (faixa inexistente ou de outro turno, inscrição repetida,
+  # sorteio já confirmado).
+  # Efeitos: grava a inscrição. Não desconta saldo.
   def create
     faixa = FaixaFastpass.find_by(id: params[:faixa_fastpass_id])
     return recusar("A faixa escolhida não existe.") unless faixa
@@ -27,24 +44,33 @@ class InscricoesFastpassController < ApplicationController
 
   private
 
-  ##
-  # Recebe o +turno+ da faixa e indica se é compatível com o turno informado
-  # na requisição. Sem turno explícito, aceita o turno da faixa. Não grava dados.
+  # Indica se a faixa pertence ao turno informado na requisição.
+  #
+  # Argumentos: +turno+ da faixa escolhida.
+  # Retorno: +true+ se não houver turno informado ou se for o mesmo.
+  # Efeitos: nenhum.
   def turno_escolhido?(turno)
     turno_id = params[:turno_fastpass_id].presence
     turno_id.nil? || turno_id.to_s == turno.id.to_s
   end
 
-  ##
-  # Recebe o +turno+ e a +faixa+ e retorna a inscrição do estudante atual,
-  # com erros de validação em caso de recusa. Persiste a inscrição válida
-  # sob o mesmo bloqueio do turno usado para confirmar o sorteio.
+  # Cria a inscrição do estudante atual.
+  #
+  # Argumentos: +turno+ e +faixa+.
+  # Retorno: a +InscricaoFastpass+, persistida ou com erros de validação.
+  # Efeitos: grava a inscrição válida sob o mesmo bloqueio do turno usado na
+  # confirmação do sorteio, para que as duas operações não se cruzem.
   def registrar_inscricao(turno, faixa)
     turno.with_lock do
       usuario_atual.inscricoes_fastpass.create(turno_fastpass: turno, faixa_fastpass: faixa)
     end
   end
 
+  # Filtro: só estudantes autenticados acessam as inscrições.
+  #
+  # Argumentos: nenhum.
+  # Retorno: nenhum, se for estudante; senão redireciona ao login do estudante.
+  # Efeitos: nenhum no banco.
   def exigir_estudante
     return if usuario_atual&.estudante?
 
@@ -52,6 +78,11 @@ class InscricoesFastpassController < ApplicationController
       alert: "Você precisa se autenticar como estudante para continuar."
   end
 
+  # Volta à lista de inscrições com o motivo da recusa.
+  #
+  # Argumentos: +mensagem+ exibida ao estudante.
+  # Retorno: redireciona com +alert+.
+  # Efeitos: nenhum no banco.
   def recusar(mensagem)
     redirect_to inscricoes_fastpass_path, alert: mensagem
   end

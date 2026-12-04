@@ -37,4 +37,36 @@ RSpec.describe "Confirmação do resultado FastPass", type: :request do
     expect(response).to redirect_to(turnos_fastpass_index_path)
     expect(inscricao.reload).to be_sorteado
   end
+
+  describe "sad path com administrador autenticado" do
+    before do
+      admin = User.create!(nome: "Admin", role: "administrador", siape: "123456-7",
+        password: "Teste@1234")
+      post login_funcionario_path, params: { identificador: admin.siape, senha: "Teste@1234" }
+    end
+
+    it "recusa confirmar o resultado duas vezes e mantém o primeiro" do
+      post resultado_turno_fastpass_path(turno), params: { ganhadores: [ inscricao.id ] }
+      post resultado_turno_fastpass_path(turno), params: {}
+
+      expect(response).to redirect_to(turnos_fastpass_index_path)
+      expect(flash[:alert]).to eq("O resultado deste turno já foi confirmado.")
+      expect(inscricao.reload).to be_sorteado
+    end
+
+    it "recusa ganhador que não é número sem gravar resultado" do
+      post resultado_turno_fastpass_path(turno), params: { ganhadores: [ "abc" ] }
+
+      expect(flash[:alert]).to eq("Informe inscrições válidas para o sorteio.")
+      expect(turno.reload.sorteio_concluido_em).to be_nil
+    end
+
+    it "recusa inscrição que não é do turno" do
+      inscricao
+      post resultado_turno_fastpass_path(turno), params: { ganhadores: [ inscricao.id + 100 ] }
+
+      expect(flash[:alert]).to eq("Inscrição de outro turno ou inexistente.")
+      expect(inscricao.reload.sorteado).to be_nil
+    end
+  end
 end

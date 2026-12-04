@@ -102,3 +102,9 @@ end
 Então("não devo ver nenhum acesso") do
   expect(page).not_to have_selector("tbody tr")
 end
+
+Então("não devo ver o relatório global de acessos") do
+  expect(page).to have_current_path(login_funcionario_path)
+  expect(page).not_to have_content("Relatório Global de Acessos")
+  expect(page).not_to have_content("241020803")
+end

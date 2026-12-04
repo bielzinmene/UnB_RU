@@ -28,11 +28,11 @@
     = label_tag :restaurante_id, "Restaurante"
     = select_tag :restaurante_id, options_from_collection_for_select(@restaurantes, :id, :nome), required: true
   %div
-    = label_tag :codigo, "ID da Catraca (1 a 6)"
-    = number_field_tag :codigo, nil, min: 1, max: 6, required: true
+    = label_tag :nova_catraca_codigo, "ID da Catraca (1 a 6)"
+    = number_field_tag :codigo, nil, min: 1, max: 6, required: true, id: "nova_catraca_codigo"
   %div
-    = label_tag :nome, "Nome da Catraca"
-    = text_field_tag :nome, nil, placeholder: "Ex: Catraca 2"
+    = label_tag :nova_catraca_nome, "Nome da Catraca"
+    = text_field_tag :nome, nil, placeholder: "Ex: Catraca 2", id: "nova_catraca_nome"
   %div
     = submit_tag "Cadastrar Catraca"
 

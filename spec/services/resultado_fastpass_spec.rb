@@ -63,6 +63,35 @@ RSpec.describe "Resultado e notificações FastPass" do
     }.not_to change(NotificacaoFastpass, :count)
   end
 
+  it "agenda a notificação para uma hora antes do turno" do
+    inscrever("Ana", "241020803")
+
+    expect {
+      ConfirmarResultadoFastpass.executar(turno: turno, ids_sorteados: nil)
+    }.to have_enqueued_job(NotificarResultadosFastpassJob).with(turno.id).at(turno.inicio_em - 1.hour)
+  end
+
+  it "ignora a notificação gravada por outro processo ao mesmo tempo" do
+    ana = inscrever("Ana", "241020803")
+    ConfirmarResultadoFastpass.executar(turno: turno, ids_sorteados: [ ana.id ])
+    NotificacaoFastpass.create!(inscricao_fastpass: ana, mensagem: "já enviada", enviada_em: Time.current)
+    allow(NotificacaoFastpass).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordNotUnique)
+
+    expect {
+      NotificarResultadosFastpass.executar(turno: turno, agora: turno.inicio_em)
+    }.not_to raise_error
+  end
+
+  it "não esconde erro de unicidade quando a notificação não existe" do
+    ana = inscrever("Ana", "241020803")
+    ConfirmarResultadoFastpass.executar(turno: turno, ids_sorteados: [ ana.id ])
+    allow(NotificacaoFastpass).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordNotUnique)
+
+    expect {
+      NotificarResultadosFastpass.executar(turno: turno, agora: turno.inicio_em)
+    }.to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
   it "notifica uma hora antes e não duplica ao processar novamente" do
     ana = inscrever("Ana", "241020803")
     bruno = inscrever("Bruno", "231010204")

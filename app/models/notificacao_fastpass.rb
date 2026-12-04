@@ -1,3 +1,4 @@
+# Aviso do resultado do FastPass entregue ao estudante, uma por inscrição.
 class NotificacaoFastpass < ApplicationRecord
   self.table_name = "notificacoes_fastpass"
 
