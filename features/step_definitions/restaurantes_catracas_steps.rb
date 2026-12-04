@@ -1,111 +1,64 @@
-Dado("não existe restaurante com ID {string}") do |id|
-  Restaurante.where(id: id.to_i).destroy_all
+# Passos da gestão de restaurantes e catracas. As ações passam pela tela
+# /admin/restaurantes, como o administrador faria; só a preparação dos dados
+# (Dado) grava direto no banco.
+
+Dado("que estou na gestão de restaurantes") do
+  visit restaurantes_path
 end
 
-Dado("não existe catraca com ID {string}") do |id|
-  PontoAcesso.where(id: id.to_i).destroy_all
+Dado("que existe o restaurante {int} {string} com a catraca {int}") do |id, nome, catraca_id|
+  GerenciarRestauranteCatraca.cadastrar_com_catraca_inicial(id: id, nome: nome, catraca_codigo: catraca_id)
+  visit restaurantes_path
 end
 
-Dado("que existe um restaurante com ID {string}") do |id|
-  Restaurante.find_or_create_by!(id: id.to_i) { |r| r.nome = "RU #{id}"; r.campus = "UnB Darcy Ribeiro" }
-end
-
-Dado("que existe uma catraca com ID {string}") do |id|
-  r_padrao = Restaurante.find_or_create_by!(nome: "RU Base", campus: "UnB Darcy Ribeiro")
-  PontoAcesso.find_or_create_by!(id: id.to_i) do |c|
-    c.identificador = "CAT-#{id}"
-    c.nome = "Catraca #{id}"
-    c.campus = "UnB Darcy Ribeiro"
-    c.status = "Ativo"
-    c.restaurante = r_padrao
+Quando("cadastro o restaurante {int} {string} com a catraca inicial {int}") do |id, nome, catraca_id|
+  within("form[action='#{restaurantes_path}']") do
+    fill_in "ID do Restaurante (1 a 6)", with: id
+    fill_in "Nome do Restaurante", with: nome
+    fill_in "ID da Catraca Inicial (1 a 6)", with: catraca_id
+    click_button "Cadastrar Restaurante"
   end
 end
 
-Dado("que a catraca de ID {string} já está associada a um restaurante") do |id|
-  r1 = Restaurante.find_or_create_by!(id: 1) { |r| r.nome = "RU 1"; r.campus = "UnB Darcy Ribeiro" }
-  Restaurante.find_or_create_by!(id: 2) { |r| r.nome = "RU 2"; r.campus = "UnB Darcy Ribeiro" }
-  PontoAcesso.find_or_create_by!(id: id.to_i) do |c|
-    c.identificador = "CAT-#{id}"
-    c.nome = "Catraca #{id}"
-    c.campus = "UnB Darcy Ribeiro"
-    c.status = "Ativo"
-    c.restaurante = r1
+Quando("cadastro o restaurante {int} {string} sem catraca inicial") do |id, nome|
+  within("form[action='#{restaurantes_path}']") do
+    fill_in "ID do Restaurante (1 a 6)", with: id
+    fill_in "Nome do Restaurante", with: nome
+    click_button "Cadastrar Restaurante"
   end
 end
 
-Quando("cadastro o restaurante de ID {string}") do |id|
-  @restaurante_pendente_id = id.to_i
-  @erro_operacao = nil
+Quando("cadastro a catraca {int} {string} no restaurante {string}") do |id, nome, restaurante|
+  within("form[action='#{catracas_path}']") do
+    select restaurante, from: "Restaurante"
+    fill_in "ID da Catraca (1 a 6)", with: id
+    fill_in "Nome da Catraca", with: nome
+    click_button "Cadastrar Catraca"
+  end
 end
 
-Quando("cadastro a catraca de ID {string}") do |id|
-  @catraca_pendente_id = id.to_i
-  @restaurante_atual = GerenciarRestauranteCatraca.cadastrar_restaurante(id: @restaurante_pendente_id)
-  @catraca_atual = GerenciarRestauranteCatraca.cadastrar_catraca(id: @catraca_pendente_id, restaurante: @restaurante_atual)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
+Quando("removo o restaurante {string}") do |nome|
+  restaurante = Restaurante.find_by!(nome: nome)
+  within("form[action='#{restaurante_path(restaurante)}']") do
+    click_button "Remover Restaurante"
+  end
 end
 
-Quando("associo a catraca ao restaurante") do
-  next if @erro_operacao.present?
-  GerenciarRestauranteCatraca.associar_catraca!(catraca_id: @catraca_atual.id, restaurante: @restaurante_atual)
-  GerenciarRestauranteCatraca.validar_restaurante_com_catraca!(@restaurante_atual)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
+Então("o restaurante {int} {string} deve aparecer com as catracas {string}") do |id, nome, catracas|
+  expect(page).to have_css("h3", text: "#{id} - #{nome}")
+  expect(page).to have_content("Catracas associadas: #{catracas}")
 end
 
-Quando("não associo uma catraca") do
-  @restaurante_atual = GerenciarRestauranteCatraca.cadastrar_restaurante(id: @restaurante_pendente_id)
-  GerenciarRestauranteCatraca.validar_restaurante_com_catraca!(@restaurante_atual)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
+Então("o restaurante {string} não deve ser cadastrado") do |nome|
+  expect(Restaurante.exists?(nome: nome)).to be(false)
+  expect(page).not_to have_css("h3", text: nome)
 end
 
-Quando("tento cadastrar o restaurante de ID {string}") do |id|
-  GerenciarRestauranteCatraca.cadastrar_restaurante(id: id)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
+Então("a catraca {int} não deve ser cadastrada") do |id|
+  expect(PontoAcesso.exists?(id: id)).to be(false)
 end
 
-Quando("tento cadastrar a catraca de ID {string}") do |id|
-  r_padrao = Restaurante.first || Restaurante.create!(nome: "RU Temp", campus: "UnB Darcy Ribeiro")
-  GerenciarRestauranteCatraca.cadastrar_catraca(id: id, restaurante: r_padrao)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
-end
-
-Quando("tento cadastrar o restaurante com ID {string}") do |id|
-  GerenciarRestauranteCatraca.cadastrar_restaurante(id: id)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
-end
-
-Quando("tento cadastrar a catraca com ID {string}") do |id|
-  next if @erro_operacao.present?
-  r_padrao = Restaurante.first || Restaurante.create!(nome: "RU Temp", campus: "UnB Darcy Ribeiro")
-  GerenciarRestauranteCatraca.cadastrar_catraca(id: id, restaurante: r_padrao)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
-end
-
-Quando("tento associar a catraca de ID {string} a outro restaurante") do |id|
-  r2 = Restaurante.find(2)
-  GerenciarRestauranteCatraca.associar_catraca!(catraca_id: id, restaurante: r2)
-rescue GerenciarRestauranteCatraca::ErroValidacao => e
-  @erro_operacao = e.message
-end
-
-Então("o restaurante deve ser cadastrado com sucesso") do
-  expect(@erro_operacao).to be_nil
-  expect(Restaurante.exists?(id: @restaurante_pendente_id)).to be(true)
-end
-
-Então("a associação deve ser recusada") { expect(@erro_operacao).not_to be_nil }
-Então("devo ser informado que o restaurante já existe") { expect(@erro_operacao).to include("O restaurante já existe") }
-Então("devo ser informado que a catraca já existe") { expect(@erro_operacao).to include("A catraca já existe") }
-Então("devo ser informado que o ID é inválido") { expect(@erro_operacao).to include("ID é inválido") }
-Então("devo ser informado que a catraca já está sendo utilizada") { expect(@erro_operacao).to include("A catraca já está sendo utilizada") }
-Então("devo ser informado que o restaurante precisa de uma catraca") { expect(@erro_operacao).to include("O restaurante precisa de uma catraca") }
-Então("o cadastro do restaurante ou catraca deve ser recusado") do
-  expect(@erro_operacao).not_to be_nil
+Então("não devo ver a gestão de restaurantes") do
+  expect(page).to have_current_path(login_funcionario_path)
+  expect(page).not_to have_content("Gestão de Restaurantes e Catracas")
 end

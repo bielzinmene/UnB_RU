@@ -28,8 +28,8 @@
             %li= "#{faixa.inicio} às #{faixa.fim}"
 
         = form_with url: turnos_fastpass_faixas_fastpass_index_path(turno), method: :post do |f|
-          = f.text_field :inicio, placeholder: "Início (ex: 11:00)"
-          = f.text_field :fim, placeholder: "Fim (ex: 11:30)"
+          = f.text_field :inicio, placeholder: "Início (ex: 11:00)", id: "faixa_inicio_#{turno.id}"
+          = f.text_field :fim, placeholder: "Fim (ex: 11:30)", id: "faixa_fim_#{turno.id}"
           = f.submit "Adicionar Faixa", class: "button button-outline"
         - if turno.sorteio_concluido_em?
           %p Resultado do sorteio confirmado.

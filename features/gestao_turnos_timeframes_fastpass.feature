@@ -9,6 +9,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
   Contexto:
     Dado que a data atual é 16/10/2026
 
+  @feliz
   Cenário: Definir um turno e suas faixas de horário
     Dado que estou autenticado como administrador
     E que não existe configuração de "Almoço" para 20/10/2026
@@ -21,6 +22,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
     Então o turno "Almoço" de 20/10/2026 deve funcionar das "11:00" às "14:00"
     E deve oferecer exatamente as faixas configuradas
 
+  @feliz
   Cenário: Permitir intervalos sem FastPass dentro do turno
     Dado que estou autenticado como administrador
     E que o turno "Almoço" de 20/10/2026 funciona das "11:00" às "14:00"
@@ -29,6 +31,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
     Então as duas faixas devem ser aceitas para o turno "Almoço" de 20/10/2026
     E o intervalo das "11:30" às "12:00" deve permanecer sem FastPass
 
+  @feliz
   Cenário: Configurar outro turno com faixas de durações diferentes
     Dado que estou autenticado como administrador
     E que o turno "Almoço" de 20/10/2026 já possui a faixa das "11:00" às "11:30"
@@ -40,6 +43,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
     Então o turno "Jantar" de 20/10/2026 deve oferecer exatamente essas duas faixas
     E a faixa do turno "Almoço" deve permanecer cadastrada
 
+  @triste
   Cenário: Recusar faixas sobrepostas no mesmo turno
     Dado que estou autenticado como administrador
     E que o turno "Almoço" de 20/10/2026 funciona das "11:00" às "14:00"
@@ -48,6 +52,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
     Então a nova faixa deve ser recusada por sobreposição
     E a faixa das "11:00" às "11:30" deve permanecer cadastrada
 
+  @triste
   Esquema do Cenário: Recusar faixa fora do horário do turno
     Dado que estou autenticado como administrador
     E que o turno "Almoço" de 20/10/2026 funciona das "11:00" às "14:00"
@@ -60,6 +65,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
       | 10:45  | 11:15 |
       | 13:45  | 14:15 |
 
+  @triste
   Esquema do Cenário: Recusar faixa sem duração positiva
     Dado que estou autenticado como administrador
     E que o turno "Almoço" de 20/10/2026 funciona das "11:00" às "14:00"
@@ -72,6 +78,7 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
       | 12:00  | 12:00 |
       | 12:30  | 12:00 |
 
+  @triste
   Esquema do Cenário: Recusar turno sem duração positiva
     Dado que estou autenticado como administrador
     E que não existe configuração de "Almoço" para 20/10/2026
@@ -84,8 +91,17 @@ Funcionalidade: Gestão de turnos e faixas de horário do FastPass
       | 12:00  | 12:00 |
       | 14:00  | 11:00 |
 
-  Cenário: Recusar configuração por quem não é administrador
+  @triste
+  Cenário: Recusar o mesmo turno duas vezes na mesma data
+    Dado que estou autenticado como administrador
+    E que o turno "Almoço" de 20/10/2026 funciona das "11:00" às "14:00"
+    Quando tento definir o turno "Almoço" de 20/10/2026 das "12:00" às "13:00"
+    Então devo ver a mensagem "já configurado para esta data"
+    E o turno "Almoço" de 20/10/2026 deve funcionar das "11:00" às "14:00"
+
+  @triste
+  Cenário: Impedir a configuração de turnos por estudante
     Dado que estou autenticado como estudante
-    Quando tento definir o turno "Almoço" de 20/10/2026 das "11:00" às "14:00"
-    Então a configuração deve ser recusada
-    E o turno "Almoço" de 20/10/2026 não deve ser criado
+    Quando tento abrir a gestão de turnos do FastPass
+    Então devo ver a mensagem "Faça login como administrador para continuar."
+    E não devo ver a gestão de turnos do FastPass
