@@ -49,14 +49,21 @@ class RestaurantesController < ApplicationController
 
   # DELETE /admin/restaurantes/:id
   #
-  # Remove um restaurante.
+  # Remove um restaurante sem catracas.
   # Argumentos: +params[:id]+.
-  # Retorno: redireciona à listagem; 404 se o restaurante não existir.
-  # Efeitos: apaga o restaurante. Hoje um restaurante com catracas não pode
-  # ser apagado (+dependent: :restrict_with_exception+ em +Restaurante+).
+  # Retorno: redireciona à listagem com aviso de sucesso, ou com alerta se o
+  # restaurante ainda tiver catracas; 404 se o restaurante não existir.
+  # Efeitos: apaga o restaurante somente se ele não tiver catracas.
   def destroy
-    Restaurante.find(params[:id]).destroy
-    redirect_to restaurantes_path, notice: "Restaurante removido."
+    restaurante = Restaurante.find(params[:id])
+
+    if restaurante.pontos_acesso.exists?
+      redirect_to restaurantes_path,
+        alert: "Não é possível remover um restaurante com catracas associadas."
+    else
+      restaurante.destroy
+      redirect_to restaurantes_path, notice: "Restaurante removido."
+    end
   end
 
   private
