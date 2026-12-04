@@ -1,3 +1,8 @@
+# Inscrição de um estudante em uma faixa de um turno do FastPass.
+#
+# +sorteado+ fica +nil+ até a confirmação do resultado; depois vale +true+
+# para os ganhadores e +false+ para os demais. Cada estudante tem no máximo
+# uma inscrição por turno.
 class InscricaoFastpass < ApplicationRecord
   self.table_name = "inscricoes_fastpass"
 
@@ -13,6 +18,11 @@ class InscricaoFastpass < ApplicationRecord
 
   private
 
+  # Validação: a conta deve ser de estudante e a faixa deve ser do turno.
+  #
+  # Argumentos: nenhum.
+  # Retorno: nenhum relevante.
+  # Efeitos: adiciona erros em +user+ ou +faixa_fastpass+ quando falha.
   def estudante_e_faixa_do_turno
     errors.add(:user, "deve ser estudante") if user && !user.estudante?
     return unless faixa_fastpass && turno_fastpass
@@ -22,6 +32,11 @@ class InscricaoFastpass < ApplicationRecord
     end
   end
 
+  # Validação na criação: não aceita inscrição depois do resultado.
+  #
+  # Argumentos: nenhum.
+  # Retorno: nenhum relevante.
+  # Efeitos: adiciona erro em +turno_fastpass+ se o sorteio já foi concluído.
   def sorteio_ainda_aberto
     return unless turno_fastpass&.sorteio_concluido_em?
 
