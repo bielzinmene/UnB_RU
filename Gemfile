@@ -64,11 +64,6 @@ group :development do
   gem "web-console"
   gem "rubycritic", require: false
   gem "rdoc", require: false
-  # Saikuro (complexidade ciclomática), pedido na Sprint 3. Não executa no
-  # Ruby 3.4: depende do RubyToken/RubyLex, removidos do IRB.
-  gem "metric_fu-Saikuro", require: false
-  # Removida da biblioteca padrão no Ruby 3.4, mas exigida pelo Saikuro
-  gem "getoptlong", require: false
 end
 
 group :test do

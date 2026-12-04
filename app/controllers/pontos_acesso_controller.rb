@@ -22,10 +22,13 @@ class PontosAcessoController < ApplicationController
   # Efeitos: grava o ponto de acesso no banco.
   def create
     @ponto_acesso = PontoAcesso.new(ponto_params)
-    return redirect_to(pontos_acesso_path, notice: "Ponto de acesso cadastrado com sucesso.") if @ponto_acesso.save
-
-    carregar_dados
-    render :index, status: :unprocessable_content
+    if @ponto_acesso.save
+      redirect_to pontos_acesso_path,
+        notice: "Ponto de acesso cadastrado com sucesso."
+    else
+      carregar_dados
+      render :index, status: :unprocessable_content
+    end
   end
 
   # GET /pontos-de-acesso/:id/editar
@@ -45,10 +48,13 @@ class PontosAcessoController < ApplicationController
   # Retorno: redireciona à listagem se salvou; senão renderiza +edit+ com 422.
   # Efeitos: altera o ponto de acesso no banco.
   def update
-    return redirect_to(pontos_acesso_path, notice: "Ponto de acesso atualizado com sucesso.") if @ponto_acesso.update(ponto_params)
-
-    carregar_dados
-    render :edit, status: :unprocessable_content
+    if @ponto_acesso.update(ponto_params)
+      redirect_to pontos_acesso_path,
+        notice: "Ponto de acesso atualizado com sucesso."
+    else
+      carregar_dados
+      render :edit, status: :unprocessable_content
+    end
   end
 
   private

@@ -11,10 +11,13 @@ class OperacoesController < ApplicationController
   # Efeitos: grava +session[:ponto_acesso_id]+.
   def iniciar
     ponto = PontoAcesso.find(params[:id])
-    return redirect_to(area_funcionario_path, alert: "O ponto de acesso está inativo.") unless ponto.ativo?
-
-    session[:ponto_acesso_id] = ponto.id
-    redirect_to terminal_validacao_path,
-      notice: "Operação iniciada em #{ponto.identificador}."
+    if ponto.ativo?
+      session[:ponto_acesso_id] = ponto.id
+      redirect_to terminal_validacao_path,
+        notice: "Operação iniciada em #{ponto.identificador}."
+    else
+      redirect_to area_funcionario_path,
+        alert: "O ponto de acesso está inativo."
+    end
   end
 end

@@ -135,12 +135,9 @@ def liberar(estudante, valor)
 | Ferramenta | Uso | Observação |
 |---|---|---|
 | **RubyCritic** | ABC e Flog por método | — |
-| **RuboCop** | `Metrics/CyclomaticComplexity` e `Metrics/AbcSize` | usado para medir a complexidade ciclomática, ver abaixo |
+| **RuboCop** | `Metrics/CyclomaticComplexity` e `Metrics/AbcSize` | complexidade ciclomática: um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue` etc.) |
 | **SimpleCov** | cobertura do RSpec | com `track_files` |
 | **RDoc** | documentação | — |
-| **Saikuro** | complexidade ciclomática | instalado (`metric_fu-Saikuro`), mas **não executa no Ruby 3.4** |
-
-O Saikuro depende do tokenizador `RubyToken`/`RubyLex`, que foi removido do IRB. No Ruby 3.4 ele falha com `uninitialized constant TokenCounter::RubyToken`. Por isso a complexidade ciclomática foi medida com o cop `Metrics/CyclomaticComplexity` do RuboCop, que segue a mesma definição: um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue` etc.).
 
 ## Como rodar
 
