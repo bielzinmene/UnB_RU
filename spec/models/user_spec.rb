@@ -96,4 +96,25 @@ RSpec.describe User, type: :model do
     funcionario.siape = "123456-7"
     expect(funcionario).to be_valid
   end
+
+  describe "saldo" do
+    let(:estudante) { User.create!(dados.merge(saldo: "5.00", grupo_pagamento: "2")) }
+
+    it "considera suficiente o saldo igual ou maior que a quantia" do
+      expect(estudante.saldo_suficiente?(BigDecimal("5.00"))).to be(true)
+      expect(estudante.saldo_suficiente?(BigDecimal("5.01"))).to be(false)
+    end
+
+    it "debita a quantia e persiste o novo saldo" do
+      estudante.debitar!(BigDecimal("2.50"))
+
+      expect(estudante.reload.saldo).to eq(BigDecimal("2.50"))
+    end
+
+    it "recusa débito que deixaria o saldo negativo" do
+      expect { estudante.debitar!(BigDecimal("6.00")) }
+        .to raise_error(ActiveRecord::RecordInvalid)
+      expect(estudante.reload.saldo).to eq(BigDecimal("5.00"))
+    end
+  end
 end
