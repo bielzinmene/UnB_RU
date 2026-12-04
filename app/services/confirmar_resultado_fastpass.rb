@@ -44,10 +44,19 @@ class ConfirmarResultadoFastpass
     raise Erro, "O resultado deste turno já foi confirmado." if turno.sorteio_concluido_em?
 
     inscricoes = turno.inscricoes_fastpass.to_a
-    raise Erro, "Inscrição de outro turno ou inexistente." unless (ids - inscricoes.map(&:id)).empty?
+    validar_inscricoes!(inscricoes, ids)
 
     inscricoes.each { |inscricao| inscricao.update!(sorteado: ids.include?(inscricao.id)) }
     turno.update!(sorteio_concluido_em: Time.current)
+  end
+
+  # Confere se todos os IDs sorteados são de inscrições do turno.
+  #
+  # Argumentos: +inscricoes+ do turno e +ids+ sorteados.
+  # Retorno: nenhum relevante.
+  # Efeitos: lança +Erro+ se algum ID não pertencer ao turno.
+  def self.validar_inscricoes!(inscricoes, ids)
+    raise Erro, "Inscrição de outro turno ou inexistente." unless (ids - inscricoes.map(&:id)).empty?
   end
 
   # Agenda a notificação do resultado para uma hora antes do turno.
@@ -59,5 +68,5 @@ class ConfirmarResultadoFastpass
     NotificarResultadosFastpassJob.set(wait_until: turno.inicio_em - 1.hour).perform_later(turno.id)
   end
 
-  private_class_method :converter_ids, :registrar_resultado, :agendar_notificacao
+  private_class_method :converter_ids, :registrar_resultado, :validar_inscricoes!, :agendar_notificacao
 end

@@ -24,12 +24,29 @@ class InscricaoFastpass < ApplicationRecord
   # Retorno: nenhum relevante.
   # Efeitos: adiciona erros em +user+ ou +faixa_fastpass+ quando falha.
   def estudante_e_faixa_do_turno
-    errors.add(:user, "deve ser estudante") if user && !user.estudante?
-    return unless faixa_fastpass && turno_fastpass
+    errors.add(:user, "deve ser estudante") unless conta_de_estudante?
+    errors.add(:faixa_fastpass, "não pertence ao turno escolhido") unless faixa_do_turno?
+  end
 
-    if faixa_fastpass.turno_fastpass_id != turno_fastpass_id
-      errors.add(:faixa_fastpass, "não pertence ao turno escolhido")
-    end
+  # Indica se a conta pode se inscrever.
+  #
+  # Argumentos: nenhum.
+  # Retorno: +true+ sem conta (a presença é validada por +belongs_to+) ou se a
+  # conta for de estudante.
+  # Efeitos: nenhum.
+  def conta_de_estudante?
+    user.nil? || user.estudante?
+  end
+
+  # Indica se a faixa escolhida pertence ao turno da inscrição.
+  #
+  # Argumentos: nenhum.
+  # Retorno: +true+ quando falta faixa ou turno, ou quando pertencem um ao outro.
+  # Efeitos: nenhum.
+  def faixa_do_turno?
+    return true unless faixa_fastpass && turno_fastpass
+
+    faixa_fastpass.turno_fastpass_id == turno_fastpass_id
   end
 
   # Validação na criação: não aceita inscrição depois do resultado.

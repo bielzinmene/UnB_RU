@@ -16,8 +16,8 @@ class SessoesEstudantesController < ApplicationController
 
     return recusar_login("Matrícula e senha são obrigatórias.") if matricula.blank? || senha.blank?
 
-    estudante = User.find_by(role: "estudante", matricula: matricula)
-    return recusar_login("Matrícula ou senha incorreta.") unless estudante&.authenticate(senha)
+    estudante = estudante_autenticado(matricula, senha)
+    return recusar_login("Matrícula ou senha incorreta.") unless estudante
 
     iniciar_sessao(estudante, destino: root_path, mensagem: "Login realizado com sucesso.")
   end
@@ -27,5 +27,16 @@ class SessoesEstudantesController < ApplicationController
   # Efeitos: apaga a sessão corrente.
   def destroy
     encerrar_sessao(destino: login_estudante_path)
+  end
+
+  private
+
+  # Busca o estudante pela matrícula e confere a senha.
+  # Argumentos: +matricula+ e +senha+ informadas no formulário.
+  # Retorno: o +User+ estudante quando a senha confere; senão +nil+ ou +false+.
+  # Efeitos: consulta o banco; não abre sessão.
+  def estudante_autenticado(matricula, senha)
+    estudante = User.find_by(role: "estudante", matricula: matricula)
+    estudante&.authenticate(senha)
   end
 end

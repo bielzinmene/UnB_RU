@@ -96,14 +96,19 @@ class User < ApplicationRecord
   # Efeitos: consulta outras contas e adiciona erros de validação quando preciso.
   def identificadores_nao_pertencem_a_outra_conta
     outras_contas = User.where.not(id: id)
+    conferir_identificador(outras_contas, :siape, :sigaa, "já está cadastrado como usuário SIGAA em outra conta")
+    conferir_identificador(outras_contas, :sigaa, :siape, "já está cadastrado como matrícula SIAPE em outra conta")
+  end
 
-    if siape.present? && outras_contas.exists?(sigaa: siape)
-      errors.add(:siape, "já está cadastrado como usuário SIGAA em outra conta")
-    end
-
-    if sigaa.present? && outras_contas.exists?(siape: sigaa)
-      errors.add(:sigaa, "já está cadastrado como matrícula SIAPE em outra conta")
-    end
+  # Confere se o valor de um identificador já é usado no outro campo por
+  # outra conta.
+  # Argumentos: +outras_contas+ (relação sem a conta atual), +campo+ desta
+  # conta, +campo_alheio+ a consultar e +mensagem+ do erro.
+  # Retorno: nenhum relevante.
+  # Efeitos: consulta o banco e adiciona o erro em +campo+ quando há conflito.
+  def conferir_identificador(outras_contas, campo, campo_alheio, mensagem)
+    valor = public_send(campo)
+    errors.add(campo, mensagem) if valor.present? && outras_contas.exists?(campo_alheio => valor)
   end
 
   # Valida os dígitos, o semestre e o ano da matrícula estudantil.

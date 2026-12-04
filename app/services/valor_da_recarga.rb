@@ -9,29 +9,32 @@ class ValorDaRecarga
   # Não altera o banco. O limite de saldo é conferido no serviço da recarga.
   def self.converter(texto)
     valor = texto.to_s.strip.sub(/\AR\$\s*/, "")
-
-    if valor.empty?
-      raise ValorInvalido, "Selecione um valor"
-    end
-
-    if valor.match?(/\A-?\d+[,.]\d\z/)
-      raise ValorInvalido, "Complete as casas decimais"
-    end
-
-    unless valor.match?(/\A-?\d+(?:[,.]\d{2})?\z/)
-      raise ValorInvalido, "Informe um valor válido"
-    end
+    validar_formato!(valor)
 
     quantia = BigDecimal(valor.tr(",", "."))
-
-    if quantia.zero?
-      raise ValorInvalido, "Selecione um valor"
-    end
-
-    if quantia.negative?
-      raise ValorInvalido, "Selecione um valor positivo"
-    end
-
+    validar_quantia!(quantia)
     quantia
   end
+
+  # Confere o texto do valor, já sem o prefixo "R$".
+  # Recebe: o texto.
+  # Retorna: nil quando o formato é válido; lança ValorInvalido se estiver
+  # vazio, com uma casa decimal ou em formato inválido.
+  # Não altera o banco.
+  def self.validar_formato!(valor)
+    raise ValorInvalido, "Selecione um valor" if valor.empty?
+    raise ValorInvalido, "Complete as casas decimais" if valor.match?(/\A-?\d+[,.]\d\z/)
+    raise ValorInvalido, "Informe um valor válido" unless valor.match?(/\A-?\d+(?:[,.]\d{2})?\z/)
+  end
+
+  # Confere se a quantia convertida é positiva.
+  # Recebe: a quantia em BigDecimal.
+  # Retorna: nil quando é positiva; lança ValorInvalido se for zero ou negativa.
+  # Não altera o banco.
+  def self.validar_quantia!(quantia)
+    raise ValorInvalido, "Selecione um valor" if quantia.zero?
+    raise ValorInvalido, "Selecione um valor positivo" if quantia.negative?
+  end
+
+  private_class_method :validar_formato!, :validar_quantia!
 end

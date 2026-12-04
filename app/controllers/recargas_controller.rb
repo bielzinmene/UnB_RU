@@ -18,15 +18,7 @@ class RecargasController < ApplicationController
   # Resposta: redirecionamento para a recarga ou formulário com erro 422.
   # O serviço pode criar a recarga e atualizar o saldo.
   def create
-    dados = parametros_recarga
-
-    recarga = SolicitarRecarga.executar(
-      usuario: usuario_atual,
-      valor: dados[:valor],
-      forma_pagamento: dados[:forma_pagamento],
-      dados_cartao: parametros_cartao
-    )
-
+    recarga = solicitar_recarga
     redirect_to recarga_path(recarga), notice: mensagem_da_recarga(recarga)
   rescue SolicitarRecarga::Erro => erro
     flash.now[:alert] = erro.message
@@ -56,6 +48,20 @@ class RecargasController < ApplicationController
   end
 
   private
+
+  # Chama SolicitarRecarga com os dados do formulário.
+  # Não recebe argumentos; lê os parâmetros da requisição.
+  # Retorna a recarga criada; lança SolicitarRecarga::Erro se for recusada.
+  # O serviço pode criar a recarga e atualizar o saldo.
+  def solicitar_recarga
+    dados = parametros_recarga
+    SolicitarRecarga.executar(
+      usuario: usuario_atual,
+      valor: dados[:valor],
+      forma_pagamento: dados[:forma_pagamento],
+      dados_cartao: parametros_cartao
+    )
+  end
 
   # Seleciona os campos aceitos para solicitar a recarga.
   # Não recebe argumentos; lê params[:recarga].

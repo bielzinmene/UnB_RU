@@ -40,12 +40,20 @@ class DadosDoCartao
   # Retorna: true se a soma for múltipla de dez, ou false.
   # Não altera o objeto nem o banco.
   def luhn_valido?(digitos)
-    soma = digitos.reverse.chars.map(&:to_i).each_with_index.sum do |digito, indice|
-      valor = indice.odd? ? digito * 2 : digito
-      valor > 9 ? valor - 9 : valor
-    end
-
+    soma = digitos.reverse.chars.each_with_index.sum { |digito, indice| peso_luhn(digito.to_i, indice) }
     (soma % 10).zero?
+  end
+
+  # Valor de um dígito no cálculo de Luhn.
+  # Recebe: o dígito e sua posição contada da direita (a partir de zero).
+  # Retorna: o dígito, ou o dobro dele menos 9 quando passa de 9, nas
+  # posições ímpares.
+  # Não altera o objeto nem o banco.
+  def peso_luhn(digito, indice)
+    return digito if indice.even?
+
+    dobro = digito * 2
+    dobro > 9 ? dobro - 9 : dobro
   end
 
   # Confere o formato e os dígitos verificadores do CPF.
@@ -56,6 +64,14 @@ class DadosDoCartao
     return if formato_cpf_valido? && digitos_cpf_validos?
 
     errors.add(:base, "Insira um CPF válido.")
+  end
+
+  # Dígitos do CPF sem pontos e hífen.
+  # Não recebe argumentos.
+  # Retorna: Array de Integer.
+  # Não altera o objeto nem o banco.
+  def digitos_do_cpf
+    cpf.to_s.delete(".-").chars.map(&:to_i)
   end
 
   # Aceita CPF com onze dígitos ou no formato 000.000.000-00.
@@ -71,7 +87,7 @@ class DadosDoCartao
   # Retorna: true ou false.
   # Não altera o objeto nem o banco.
   def digitos_cpf_validos?
-    digitos = cpf.to_s.delete(".-").chars.map(&:to_i)
+    digitos = digitos_do_cpf
     return false if digitos.uniq.length == 1
 
     [ 9, 10 ].all? do |tamanho|

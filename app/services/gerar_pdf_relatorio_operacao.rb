@@ -37,10 +37,21 @@ class GerarPdfRelatorioOperacao
     documento.text "Relatório Global de Operação", size: 17, style: :bold
     documento.fill_color "172336"
     documento.move_down 14
-    documento.text "Data: #{relatorio.data.strftime('%d/%m/%Y')}"
-    documento.text "Turno: #{relatorio.turno}"
-    documento.text "Campus: #{relatorio.campus}"
-    documento.text "Emitido em: #{Time.current.strftime('%d/%m/%Y %H:%M')}"
+    linhas_do_cabecalho(relatorio).each { |linha| documento.text linha }
+  end
+
+  # Linhas com os filtros do relatório e o momento da emissão.
+  #
+  # Argumentos: +relatorio+.
+  # Retorno: Array de String.
+  # Efeitos: nenhum.
+  def self.linhas_do_cabecalho(relatorio)
+    [
+      "Data: #{relatorio.data.strftime('%d/%m/%Y')}",
+      "Turno: #{relatorio.turno}",
+      "Campus: #{relatorio.campus}",
+      "Emitido em: #{Time.current.strftime('%d/%m/%Y %H:%M')}"
+    ]
   end
 
   # Escreve os totais de acessos e a arrecadação.
@@ -51,10 +62,21 @@ class GerarPdfRelatorioOperacao
   def self.resumo(documento, relatorio)
     documento.move_down 18
     documento.text "Resumo operacional", size: 14, style: :bold
-    documento.text "Acessos: #{relatorio.acessos.size}"
-    documento.text "Liberados: #{relatorio.liberados.size}"
-    documento.text "Bloqueados: #{relatorio.bloqueados.size}"
-    documento.text "Arrecadação: #{formatar_valor(relatorio.total_arrecadado)}"
+    linhas_do_resumo(relatorio).each { |linha| documento.text linha }
+  end
+
+  # Linhas com os totais de acessos e a arrecadação.
+  #
+  # Argumentos: +relatorio+.
+  # Retorno: Array de String.
+  # Efeitos: nenhum.
+  def self.linhas_do_resumo(relatorio)
+    [
+      "Acessos: #{relatorio.acessos.size}",
+      "Liberados: #{relatorio.liberados.size}",
+      "Bloqueados: #{relatorio.bloqueados.size}",
+      "Arrecadação: #{formatar_valor(relatorio.total_arrecadado)}"
+    ]
   end
 
   # Escreve uma linha por acesso.

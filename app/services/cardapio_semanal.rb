@@ -15,8 +15,8 @@ class CardapioSemanal
   # Argumentos: +data+ escolhe o dia; +arquivo+ pode apontar a outro JSON.
   # Retorno: três refeições não persistidas ou lista vazia se faltar dado válido.
   # Efeitos: lê o arquivo; não escreve no banco.
-  def self.para(data, arquivo: ENV.fetch("CARDAPIO_FILE", Rails.root.join("cardapio.json").to_s))
-    dia = JSON.parse(File.read(arquivo)).fetch(DIAS.fetch(data.wday))
+  def self.para(data, arquivo: arquivo_padrao)
+    dia = dia_do_menu(arquivo, data)
     HORARIOS.map { |tipo, horario| refeicao_do_menu(data, tipo, horario, dia.fetch(tipo)) }
   rescue Errno::ENOENT, JSON::ParserError, KeyError
     []
@@ -36,5 +36,21 @@ class CardapioSemanal
       opcao_vegetariana_estrita: menu.fetch("#{prefixo}_vegetariano_estrito")
     )
   end
-  private_class_method :refeicao_do_menu
+  # Caminho do JSON semanal: +CARDAPIO_FILE+ ou +cardapio.json+ na raiz.
+  # Argumentos: nenhum.
+  # Retorno: caminho do arquivo (String).
+  # Efeitos: nenhum.
+  def self.arquivo_padrao
+    ENV.fetch("CARDAPIO_FILE", Rails.root.join("cardapio.json").to_s)
+  end
+
+  # Lê o JSON e devolve o cardápio do dia da semana da data.
+  # Argumentos: +arquivo+ e +data+.
+  # Retorno: Hash com as refeições do dia.
+  # Efeitos: lê o arquivo; lança erro de leitura, de JSON ou de chave ausente.
+  def self.dia_do_menu(arquivo, data)
+    JSON.parse(File.read(arquivo)).fetch(DIAS.fetch(data.wday))
+  end
+
+  private_class_method :refeicao_do_menu, :dia_do_menu
 end

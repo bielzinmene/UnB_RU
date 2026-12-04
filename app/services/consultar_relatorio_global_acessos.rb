@@ -4,6 +4,12 @@
 # com filtro opcional por nome do restaurante e da catraca e agrupamento
 # opcional por restaurante ou por catraca.
 class ConsultarRelatorioGlobalAcessos
+  # Como obter o nome do grupo de cada acesso, por tipo de agrupamento.
+  CHAVES_DE_GRUPO = {
+    "restaurante" => ->(acesso) { acesso.ponto_acesso.restaurante.nome },
+    "catraca" => ->(acesso) { "#{acesso.ponto_acesso.restaurante.nome} - #{acesso.ponto_acesso.nome}" }
+  }.freeze
+
   # Guarda os filtros da consulta; valores vazios são ignorados.
   #
   # Argumentos: +restaurante+ e +catraca+ (nomes) e +agrupar_por+
@@ -41,13 +47,7 @@ class ConsultarRelatorioGlobalAcessos
   # Efeitos: executa a consulta no banco.
   def agrupado
     lista = registros.to_a
-    case @agrupar_por
-    when "restaurante"
-      lista.group_by { |a| a.ponto_acesso.restaurante.nome }
-    when "catraca"
-      lista.group_by { |a| "#{a.ponto_acesso.restaurante.nome} - #{a.ponto_acesso.nome}" }
-    else
-      { "Todos" => lista }
-    end
+    chave = CHAVES_DE_GRUPO[@agrupar_por]
+    chave ? lista.group_by(&chave) : { "Todos" => lista }
   end
 end
