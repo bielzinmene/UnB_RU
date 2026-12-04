@@ -25,12 +25,21 @@ class CatracasController < ApplicationController
 
   # DELETE /admin/catracas/:id
   #
-  # Remove uma catraca.
+  # Remove uma catraca sem acessos registrados.
   # Argumentos: +params[:id]+.
-  # Retorno: redireciona à listagem de restaurantes; 404 se não existir.
-  # Efeitos: apaga a catraca.
+  # Retorno: redireciona à listagem de restaurantes com aviso de sucesso, ou
+  # com alerta se a catraca já tiver acessos; 404 se não existir.
+  # Efeitos: apaga a catraca somente se ela não tiver acessos, preservando o
+  # histórico usado pelos relatórios.
   def destroy
-    PontoAcesso.find(params[:id]).destroy
-    redirect_to restaurantes_path, notice: "Catraca removida."
+    catraca = PontoAcesso.find(params[:id])
+
+    if catraca.acessos.exists?
+      redirect_to restaurantes_path,
+        alert: "Não é possível remover uma catraca com acessos registrados."
+    else
+      catraca.destroy
+      redirect_to restaurantes_path, notice: "Catraca removida."
+    end
   end
 end

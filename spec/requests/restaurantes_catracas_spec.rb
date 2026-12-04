@@ -149,6 +149,17 @@ RSpec.describe "Gestão de restaurantes e catracas", type: :request, catraca: tr
         expect(flash[:alert]).to eq("Não é possível remover um restaurante com catracas associadas.")
       end
 
+      it "recusa remover catraca com acessos registrados e preserva o histórico" do
+        restaurante_com_catraca(id: 1, catraca_id: 1)
+        Acesso.create!(ponto_acesso_id: 1, matricula: "241020803", refeicao: "Almoço",
+          resultado: "Liberado", valor_debitado: 2.50, ocorrido_em: Time.current)
+
+        expect { delete catraca_path(1) }.not_to change { [ PontoAcesso.count, Acesso.count ] }
+
+        expect(response).to redirect_to(restaurantes_path)
+        expect(flash[:alert]).to eq("Não é possível remover uma catraca com acessos registrados.")
+      end
+
       it "responde 404 para catraca em restaurante inexistente" do
         post catracas_path, params: { restaurante_id: 99, codigo: "1" }
 
