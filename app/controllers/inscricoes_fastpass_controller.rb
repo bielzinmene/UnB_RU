@@ -12,16 +12,11 @@ class InscricoesFastpassController < ApplicationController
     return recusar("A faixa escolhida não existe.") unless faixa
 
     turno = faixa.turno_fastpass
-    if params[:turno_fastpass_id].present? && params[:turno_fastpass_id].to_s != turno.id.to_s
-      return recusar("A faixa não pertence ao turno escolhido.")
-    end
+    return recusar("A faixa não pertence ao turno escolhido.") unless turno_escolhido?(turno)
 
-    inscricao = usuario_atual.inscricoes_fastpass.build(
-      turno_fastpass: turno,
-      faixa_fastpass: faixa
-    )
+    inscricao = registrar_inscricao(turno, faixa)
 
-    if inscricao.save
+    if inscricao.persisted?
       redirect_to inscricoes_fastpass_path, notice: "Inscrição no FastPass registrada."
     else
       recusar(inscricao.errors.full_messages.to_sentence)
@@ -31,6 +26,24 @@ class InscricoesFastpassController < ApplicationController
   end
 
   private
+
+  ##
+  # Recebe o +turno+ da faixa e indica se é compatível com o turno informado
+  # na requisição. Sem turno explícito, aceita o turno da faixa. Não grava dados.
+  def turno_escolhido?(turno)
+    turno_id = params[:turno_fastpass_id].presence
+    turno_id.nil? || turno_id.to_s == turno.id.to_s
+  end
+
+  ##
+  # Recebe o +turno+ e a +faixa+ e retorna a inscrição do estudante atual,
+  # com erros de validação em caso de recusa. Persiste a inscrição válida
+  # sob o mesmo bloqueio do turno usado para confirmar o sorteio.
+  def registrar_inscricao(turno, faixa)
+    turno.with_lock do
+      usuario_atual.inscricoes_fastpass.create(turno_fastpass: turno, faixa_fastpass: faixa)
+    end
+  end
 
   def exigir_estudante
     return if usuario_atual&.estudante?

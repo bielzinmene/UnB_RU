@@ -54,6 +54,15 @@ RSpec.describe "Resultado e notificações FastPass" do
     expect(nova.errors[:turno_fastpass]).to be_present
   end
 
+  it "ignora um turno explicitamente informado cujo sorteio ainda está aberto" do
+    inscricao = inscrever("Ana", "241020803")
+    inscricao.update!(sorteado: true)
+
+    expect {
+      NotificarResultadosFastpass.executar(turno: turno, agora: turno.inicio_em)
+    }.not_to change(NotificacaoFastpass, :count)
+  end
+
   it "notifica uma hora antes e não duplica ao processar novamente" do
     ana = inscrever("Ana", "241020803")
     bruno = inscrever("Bruno", "231010204")

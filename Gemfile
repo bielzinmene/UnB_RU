@@ -46,6 +46,10 @@ group :development, :test do
   gem "rspec-rails", "~> 7.1"
   gem "cucumber-rails", require: false
   gem "database_cleaner-active_record"
+  gem "saikuro"
+  gem "rubycritic"
+  gem "simplecov"
+  gem "rdoc"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 

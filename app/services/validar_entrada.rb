@@ -35,34 +35,49 @@ class ValidarEntrada
     return bloquear("Matrícula não encontrada") unless estudante
 
     estudante.with_lock do
-      return bloquear("Entrada já registrada para este turno", estudante) if
-        entrada_anterior?(estudante)
-
-      if ponto_acesso.fastpass?
-        motivo = impedimento_fastpass(estudante)
-        return bloquear(motivo, estudante) if motivo
-      end
-
-      valor = estudante.isento? ? BigDecimal("0") : valor_refeicao
-
-      return bloquear("Saldo insuficiente", estudante) if
-        estudante.saldo < valor
-
-      acesso = registrar("Liberado", estudante, valor)
-      RegistrarConsumo.executar(
-        usuario: estudante,
-        restaurante: ponto_acesso.restaurante.nome,
-        valor: valor.to_s("F"),
-        ocorrido_em: ocorrido_em,
-        referencia: "acesso-#{acesso.id}"
-      )
-      acesso
+      motivo = impedimento(estudante)
+      motivo ? bloquear(motivo, estudante) : liberar(estudante)
     end
   end
 
   private
 
   attr_reader :matricula, :ponto_acesso, :ocorrido_em, :refeicao, :valor_refeicao
+
+  ##
+  # Recebe o +estudante+ e retorna o primeiro motivo de bloqueio, ou nil
+  # quando o acesso é permitido. Consulta o banco sem alterar o saldo.
+  def impedimento(estudante)
+    return "Entrada já registrada para este turno" if entrada_anterior?(estudante)
+
+    motivo = impedimento_fastpass(estudante) if ponto_acesso.fastpass?
+    return motivo if motivo
+
+    "Saldo insuficiente" if estudante.saldo < valor_para(estudante)
+  end
+
+  ##
+  # Retorna o preço da refeição para o +estudante+, ou zero se for isento.
+  # Calcula o valor sem realizar cobrança.
+  def valor_para(estudante)
+    estudante.isento? ? BigDecimal("0") : valor_refeicao
+  end
+
+  ##
+  # Recebe o +estudante+ já validado e retorna o acesso liberado.
+  # Registra o acesso e o consumo na transação que mantém o estudante bloqueado.
+  def liberar(estudante)
+    valor = valor_para(estudante)
+    acesso = registrar("Liberado", estudante, valor)
+    RegistrarConsumo.executar(
+      usuario: estudante,
+      restaurante: ponto_acesso.restaurante.nome,
+      valor: valor.to_s("F"),
+      ocorrido_em: ocorrido_em,
+      referencia: "acesso-#{acesso.id}"
+    )
+    acesso
+  end
 
   def entrada_anterior?(estudante)
     Acesso.where(user: estudante, resultado: "Liberado", refeicao: refeicao,
@@ -74,14 +89,18 @@ class ValidarEntrada
     turno = TurnoFastpass.find_by(data: ocorrido_em.to_date, tipo_refeicao: tipo_turno)
     return "Resultado do FastPass indisponível" unless turno&.sorteio_concluido_em?
 
-    inscricao = estudante.inscricoes_fastpass.find_by(turno_fastpass: turno) if turno
+    inscricao = estudante.inscricoes_fastpass.find_by(turno_fastpass: turno)
     return "Estudante não sorteado para o FastPass" unless inscricao&.sorteado?
 
-    minutos = (ocorrido_em.hour * 60) + ocorrido_em.min
-    faixa = inscricao.faixa_fastpass
-    return if (faixa.inicio_minutos...faixa.fim_minutos).cover?(minutos)
+    "Fora da faixa FastPass sorteada" unless dentro_da_faixa?(inscricao.faixa_fastpass)
+  end
 
-    "Fora da faixa FastPass sorteada"
+  ##
+  # Indica se o horário do acesso cai na +faixa+: inclui o início e exclui
+  # o fim. Retorna um booleano sem gravar dados.
+  def dentro_da_faixa?(faixa)
+    minutos = (ocorrido_em.hour * 60) + ocorrido_em.min
+    (faixa.inicio_minutos...faixa.fim_minutos).cover?(minutos)
   end
 
   def bloquear(motivo, estudante = nil)
