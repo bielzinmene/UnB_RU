@@ -56,14 +56,9 @@ class RestaurantesController < ApplicationController
   # Efeitos: apaga o restaurante somente se ele não tiver catracas.
   def destroy
     restaurante = Restaurante.find(params[:id])
-
-    if restaurante.pontos_acesso.exists?
-      redirect_to restaurantes_path,
-        alert: "Não é possível remover um restaurante com catracas associadas."
-    else
-      restaurante.destroy
-      redirect_to restaurantes_path, notice: "Restaurante removido."
-    end
+    remover_sem_dependentes(restaurante, restaurante.pontos_acesso,
+      sucesso: "Restaurante removido.",
+      recusa: "Não é possível remover um restaurante com catracas associadas.")
   end
 
   private

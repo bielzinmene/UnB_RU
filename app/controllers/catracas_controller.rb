@@ -33,13 +33,8 @@ class CatracasController < ApplicationController
   # histórico usado pelos relatórios.
   def destroy
     catraca = PontoAcesso.find(params[:id])
-
-    if catraca.acessos.exists?
-      redirect_to restaurantes_path,
-        alert: "Não é possível remover uma catraca com acessos registrados."
-    else
-      catraca.destroy
-      redirect_to restaurantes_path, notice: "Catraca removida."
-    end
+    remover_sem_dependentes(catraca, catraca.acessos,
+      sucesso: "Catraca removida.",
+      recusa: "Não é possível remover uma catraca com acessos registrados.")
   end
 end
