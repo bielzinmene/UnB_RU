@@ -1,6 +1,12 @@
+# Converte o valor digitado para BigDecimal e recusa valores inválidos.
 class ValorDaRecarga
+  # Erro usado quando o valor informado não pode ser aceito.
   class ValorInvalido < StandardError; end
 
+  # Converte o valor informado no formulário.
+  # Recebe: texto como "R$15,00", "15.00" ou "15".
+  # Retorna: um BigDecimal positivo ou lança ValorInvalido.
+  # Não altera o banco. O limite de saldo é conferido no serviço da recarga.
   def self.converter(texto)
     valor = texto.to_s.strip.sub(/\AR\$\s*/, "")
 

@@ -22,6 +22,28 @@ RSpec.describe User, type: :model do
     expect(user.errors.full_messages.join).to include("ano futuro")
   end
 
+  it "recusa matrícula com letras antes de avaliar semestre e ano" do
+    user = User.new(dados.merge(matricula: "24102080A"))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:matricula]).to include("deve conter apenas dígitos numéricos")
+    expect(user.errors[:matricula]).not_to include("deve indicar o semestre 1 ou 2", "não pode indicar um ano futuro")
+  end
+
+  it "recusa matrícula com menos de nove dígitos" do
+    user = User.new(dados.merge(matricula: "24102080"))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:matricula]).to include("deve ter exatamente 9 dígitos")
+  end
+
+  it "recusa senha vazia no cadastro" do
+    user = User.new(dados.merge(password: "", password_confirmation: ""))
+
+    expect(user).not_to be_valid
+    expect(user.errors[:password]).to include("senha é obrigatória")
+  end
+
   it "recusa matrícula repetida" do
     User.create!(dados)
     expect(User.new(dados)).not_to be_valid
@@ -73,5 +95,26 @@ RSpec.describe User, type: :model do
     expect(funcionario.errors.full_messages.join).to include("123456-7")
     funcionario.siape = "123456-7"
     expect(funcionario).to be_valid
+  end
+
+  describe "saldo" do
+    let(:estudante) { User.create!(dados.merge(saldo: "5.00", grupo_pagamento: "2")) }
+
+    it "considera suficiente o saldo igual ou maior que a quantia" do
+      expect(estudante.saldo_suficiente?(BigDecimal("5.00"))).to be(true)
+      expect(estudante.saldo_suficiente?(BigDecimal("5.01"))).to be(false)
+    end
+
+    it "debita a quantia e persiste o novo saldo" do
+      estudante.debitar!(BigDecimal("2.50"))
+
+      expect(estudante.reload.saldo).to eq(BigDecimal("2.50"))
+    end
+
+    it "recusa débito que deixaria o saldo negativo" do
+      expect { estudante.debitar!(BigDecimal("6.00")) }
+        .to raise_error(ActiveRecord::RecordInvalid)
+      expect(estudante.reload.saldo).to eq(BigDecimal("5.00"))
+    end
   end
 end

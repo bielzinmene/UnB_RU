@@ -1,9 +1,4 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
-if ENV["COVERAGE"] == "1"
-  require "simplecov"
-  SimpleCov.start "rails"
-end
-
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'
 require_relative '../config/environment'

@@ -76,3 +76,17 @@ Funcionalidade: Cadastro de estudante
     Então o cadastro deve ser recusado
     E devo ver a mensagem "Matrícula 241020803 já está cadastrada."
     E nenhuma outra conta deve ser criada com a matrícula "241020803"
+
+  Cenário: Autenticar o estudante logo após o cadastro válido
+    Dado que não existe conta com a matrícula "241020803"
+    Quando preencho o cadastro com nome "Joaquim Silva", matrícula "241020803", senha "12345Aa@" e confirmação "12345Aa@"
+    E solicito a criação da conta
+    Então devo estar autenticado como o estudante recém-cadastrado "241020803"
+    E devo ser direcionado à página inicial
+    E devo visualizar a opção de sair da conta
+
+  Cenário: Ignorar pedido de perfil de administrador no cadastro público
+    Dado que não existe conta com a matrícula "241020804"
+    Quando envio o cadastro de "Ana Souza" com matrícula "241020804" e peço o perfil "administrador"
+    Então a conta "241020804" deve ser criada como estudante
+    E não devo acessar a área administrativa com essa conta
